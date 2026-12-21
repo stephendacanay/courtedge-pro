@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CourtEdge Pro — NBA Props Analyzer & Bet Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bgBase: '#0b0f14',
+            card: '#131922',
+            cardHover: '#171f2b',
+            borderCol: '#1e2736',
+            hit: '#10b981',
+            miss: '#ef4444',
+            lineAmber: '#f59e0b',
+            trendBlue: '#3b82f6'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    html, body {
+      background-color: #0b0f14;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f14; }
+    ::-webkit-scrollbar-thumb { background: #1e2736; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    .tab-active {
+      color: #ffffff;
+      border-bottom: 2px solid #10b981;
+      background: linear-gradient(180deg, rgba(16,185,129,0.08) 0%, rgba(16,185,129,0) 100%);
+    }
+    .glass-card {
+      background-color: #131922;
+      border: 1px solid #1e2736;
+      border-radius: 0.875rem;
+    }
+    .chart-tooltip {
+      pointer-events: none;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    input[type="range"] {
+      accent-color: #10b981;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-bgBase text-slate-100 antialiased">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 border-b border-borderCol bg-[#0b0f14]/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 sm:py-0 sm:h-16 gap-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('daily')">
+            <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-blue-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+              <i data-lucide="trending-up" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+              <h1 class="text-lg font-extrabold tracking-tight leading-none text-white">CourtEdge <span class="text-emerald-400">Pro</span></h1>
+              <p class="text-[11px] text-slate-400 tracking-wide">NBA Props &amp; Decimal Odds (1.91)</p>
+            </div>
+          </div>
+          <div class="sm:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-card border border-borderCol text-xs">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-slate-300 font-medium">1.91 Dec</span>
+          </div>
+        </div>
+
+        <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar -mb-px">
+          <button data-tab="daily" onclick="switchTab('daily')" class="nav-tab tab-active flex items-center gap-2 px-3.5 py-2.5 sm:py-5 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors text-slate-400 hover:text-white">
+            <i data-lucide="flame" class="w-4 h-4"></i>
+            <span>Daily Picks</span>
+          </button>
+          <button data-tab="explorer" onclick="switchTab('explorer')" class="nav-tab flex items-center gap-2 px-3.5 py-2.5 sm:py-5 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors text-slate-400 hover:text-white border-b-2 border-transparent">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span>Prop Explorer</span>
+          </button>
+          <button data-tab="matchups" onclick="switchTab('matchups')" class="nav-tab flex items-center gap-2 px-3.5 py-2.5 sm:py-5 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors text-slate-400 hover:text-white border-b-2 border-transparent">
+            <i data-lucide="shield-alert" class="w-4 h-4"></i>
+            <span>Matchup Weaknesses</span>
+          </button>
+          <button data-tab="playstyle" onclick="switchTab('playstyle')" class="nav-tab flex items-center gap-2 px-3.5 py-2.5 sm:py-5 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors text-slate-400 hover:text-white border-b-2 border-transparent">
+            <i data-lucide="swords" class="w-4 h-4"></i>
+            <span>Playstyle Fits</span>
+          </button>
+          <button data-tab="tracker" onclick="switchTab('tracker')" class="nav-tab flex items-center gap-2 px-3.5 py-2.5 sm:py-5 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors text-slate-400 hover:text-white border-b-2 border-transparent">
+            <i data-lucide="wallet" class="w-4 h-4"></i>
+            <span>Bet Tracker</span>
+            <span id="nav-bet-count" class="ml-0.5 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/20 text-emerald-400">0</span>
+          </button>
+        </nav>
+
+        <div class="hidden md:flex items-center gap-2">
+          <button onclick="openImportModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-semibold text-emerald-400 transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Sync Daily Slate</span>
+          </button>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-xs font-semibold text-amber-400">
+            <span>1.91 Dec</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- DAILY SLATE SELECTOR & MATCHUP TICKER -->
+  <div class="border-b border-borderCol bg-[#0e131b]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-2.5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 overflow-x-auto pb-0.5 lg:pb-0">
+          <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-400 uppercase tracking-wider shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            Auto-Sync Slate
+          </span>
+          <button onclick="selectSlateDate('2026-12-22')" data-date="2026-12-22" class="date-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition whitespace-nowrap">
+            Dec 22, 2026 (PHT) — 10 Games
+          </button>
+          <button onclick="selectSlateDate('2026-12-23')" data-date="2026-12-23" class="date-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition whitespace-nowrap">
+            Dec 23, 2026 (PHT) — 3 Games
+          </button>
+          <button onclick="selectSlateDate('2026-12-24')" data-date="2026-12-24" class="date-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition whitespace-nowrap">
+            Dec 24, 2026 (PHT) — 11 Games
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between lg:justify-end gap-3 text-[11px] text-slate-400">
+          <span id="last-updated-label" class="flex items-center gap-1.5">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-500"></i>
+            Last Updated: Dec 21, 2026 • 9:12 PM PHT
+          </span>
+          <button onclick="openImportModal()" class="md:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-semibold">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i> Sync
+          </button>
+        </div>
+      </div>
+
+      <div id="matchup-strip" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <!-- UPDATE / IMPORT DAILY DATA MODAL -->
+  <div id="import-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card w-full max-w-2xl overflow-hidden shadow-2xl border border-slate-700">
+      <div class="px-5 py-4 border-b border-borderCol flex items-center justify-between bg-[#0f141c]">
+        <div>
+          <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+            <i data-lucide="database" class="w-4 h-4 text-emerald-400"></i>
+            Update / Import Daily Slate Data
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">Paste custom daily props JSON (saved to localStorage) or reset to the built-in live Dec 22–24 slate.</p>
+        </div>
+        <button onclick="closeImportModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200/90 leading-relaxed">
+          <strong class="text-amber-400">Automation Note:</strong> This page automatically loads <code>props_data.json</code> generated by your GitHub Actions workflow every morning at <strong>7:00 AM PHT</strong>.
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Custom Props JSON Array</label>
+          <textarea id="import-json-input" rows="8" placeholder='[ { "id": 101, "date": "2026-12-22", ... } ]' class="w-full p-3 rounded-lg bg-slate-950 border border-borderCol text-xs font-mono text-emerald-300 placeholder-slate-600 focus:outline-none focus:border-emerald-500"></textarea>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-borderCol">
+          <button onclick="resetToBuiltInSlate()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-borderCol text-xs font-semibold text-slate-200 transition">
+            Reset to Built-In Live Slate
+          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="closeImportModal()" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs font-semibold text-slate-400 transition">Cancel</button>
+            <button onclick="applyImportedJson()" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">Import &amp; Update</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- TAB 1: DAILY PICKS -->
+    <section id="tab-daily" class="space-y-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-card p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Top Pick Edge</span>
+            <i data-lucide="zap" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <div id="kpi-top-edge" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">+25.6%</div>
+          <p class="text-xs text-slate-400 mt-1">Model vs 1.91 implied (52.4%)</p>
+        </div>
+
+        <div class="glass-card p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">A / A+ Rated Plays</span>
+            <i data-lucide="award" class="w-4 h-4 text-amber-400"></i>
+          </div>
+          <div id="kpi-a-plays" class="text-2xl sm:text-3xl font-extrabold text-white">5</div>
+          <p class="text-xs text-slate-400 mt-1">High-conviction value spots</p>
+        </div>
+
+        <div class="glass-card p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Avg Projected Mins</span>
+            <i data-lucide="clock" class="w-4 h-4 text-blue-400"></i>
+          </div>
+          <div id="kpi-avg-mins" class="text-2xl sm:text-3xl font-extrabold text-white">32.1</div>
+          <p class="text-xs text-slate-400 mt-1">Filtered for stable rotation</p>
+        </div>
+
+        <div class="glass-card p-4 sm:p-5 cursor-pointer hover:border-emerald-500/40 transition" onclick="switchTab('tracker')">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Tracked ROI</span>
+            <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <div id="kpi-roi" class="text-2xl sm:text-3xl font-extrabold text-slate-100">0.0%</div>
+          <p id="kpi-bankroll-sub" class="text-xs text-slate-400 mt-1">Synced with Bet Tracker</p>
+        </div>
+      </div>
+
+      <div class="glass-card p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+            <button onclick="setCategoryFilter('All')" data-cat="All" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 transition whitespace-nowrap">All</button>
+            <button onclick="setCategoryFilter('Points')" data-cat="Points" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/70 text-slate-300 hover:bg-slate-700 transition whitespace-nowrap">Points</button>
+            <button onclick="setCategoryFilter('Assists')" data-cat="Assists" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/70 text-slate-300 hover:bg-slate-700 transition whitespace-nowrap">Assists</button>
+            <button onclick="setCategoryFilter('Rebounds')" data-cat="Rebounds" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/70 text-slate-300 hover:bg-slate-700 transition whitespace-nowrap">Rebounds</button>
+            <button onclick="setCategoryFilter('Threes')" data-cat="Threes" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/70 text-slate-300 hover:bg-slate-700 transition whitespace-nowrap">Threes</button>
+            <button onclick="setCategoryFilter('Combos')" data-cat="Combos" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/70 text-slate-300 hover:bg-slate-700 transition whitespace-nowrap">Combos</button>
+          </div>
+          <select id="game-filter-select" onchange="onFilterChange()" class="bg-slate-900 border border-borderCol text-slate-200 text-xs font-semibold rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-500">
+            <option value="ALL">All Games</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="flex items-center gap-2.5">
+            <label for="min-rating-slider" class="text-xs font-medium text-slate-400 whitespace-nowrap">
+              Min Rating: <span id="min-rating-val" class="text-emerald-400 font-bold">7.0</span>
+            </label>
+            <input id="min-rating-slider" type="range" min="7.0" max="9.5" step="0.1" value="7.0" oninput="onFilterChange()" class="w-28 cursor-pointer" />
+          </div>
+
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input id="blowout-toggle" type="checkbox" onchange="onFilterChange()" class="w-4 h-4 rounded border-borderCol bg-slate-900 accent-emerald-500 cursor-pointer" />
+            <span class="text-xs font-medium text-slate-300">Hide Blowout Risk (&gt;10 pt spread)</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="daily-picks-list" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 2: PROP EXPLORER -->
+    <section id="tab-explorer" class="hidden space-y-5">
+      <div class="glass-card p-3 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Player:</span>
+            <select id="explorer-player-select" onchange="selectExplorerProp(Number(this.value))" class="bg-slate-900 border border-borderCol text-white text-sm font-semibold rounded-lg px-3 py-1.5 focus:outline-none focus:border-emerald-500"></select>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="text-slate-400">Default Odds:</span>
+            <span class="px-2 py-1 rounded bg-slate-900 border border-borderCol font-bold text-amber-400">1.91 Decimal</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1 overflow-x-auto border-t border-borderCol pt-2.5">
+          <button class="explorer-stat-tab px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white whitespace-nowrap">Points</button>
+          <button class="explorer-stat-tab px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white whitespace-nowrap">Assists</button>
+          <button class="explorer-stat-tab px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white whitespace-nowrap">Rebounds</button>
+          <button class="explorer-stat-tab px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white whitespace-nowrap">Threes</button>
+          <button class="explorer-stat-tab px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white whitespace-nowrap">Pts+Ast</button>
+          <button class="explorer-stat-tab px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white whitespace-nowrap">Pts+Reb</button>
+          <button class="explorer-stat-tab px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white whitespace-nowrap">Reb+Ast</button>
+          <button class="explorer-stat-tab px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white whitespace-nowrap">Pts+Reb+Ast</button>
+        </div>
+      </div>
+
+      <div class="glass-card overflow-hidden">
+        <div id="explorer-header" class="p-4 sm:p-6 border-b border-borderCol flex flex-col xl:flex-row xl:items-center justify-between gap-6"></div>
+        <div id="explorer-filter-tags" class="px-4 sm:px-6 py-3 bg-[#0f141c] border-b border-borderCol flex flex-wrap items-center gap-2"></div>
+        <div class="p-4 sm:p-6 relative">
+          <div id="chart-tooltip" class="chart-tooltip absolute z-30 opacity-0 bg-[#0b0f14] border border-borderCol rounded-lg px-3 py-2 text-xs shadow-xl"></div>
+          <div id="explorer-chart-container" class="w-full overflow-x-auto"></div>
+          <div id="explorer-chart-legend" class="mt-4 flex flex-wrap items-center justify-center gap-5 text-xs text-slate-300"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="space-y-4">
+          <div class="glass-card p-5 space-y-4">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i>
+              Game Context &amp; Risk Profile
+            </h3>
+            <div id="explorer-injury-panel" class="p-3 rounded-lg bg-slate-900/70 border border-borderCol"></div>
+            <div id="explorer-spread-panel" class="space-y-2"></div>
+            <div class="pt-2 border-t border-borderCol">
+              <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-2">Data Sources</span>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-1 rounded bg-slate-900 border border-borderCol text-[11px] font-medium text-slate-300">StatMuse</span>
+                <span class="px-2 py-1 rounded bg-slate-900 border border-borderCol text-[11px] font-medium text-slate-300">ESPN</span>
+                <span class="px-2 py-1 rounded bg-slate-900 border border-borderCol text-[11px] font-medium text-slate-300">RotoWire</span>
+                <span class="px-2 py-1 rounded bg-slate-900 border border-borderCol text-[11px] font-medium text-slate-300">NBA Stats</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 glass-card p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="target" class="w-4 h-4 text-emerald-400"></i>
+                Why This Is a Good Bet — Expert Breakdown
+              </h3>
+              <span id="explorer-rating-badge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">A+ • 9.4/10</span>
+            </div>
+            <p id="explorer-analysis-text" class="text-sm text-slate-300 leading-relaxed"></p>
+            <ul id="explorer-analysis-bullets" class="space-y-2 pt-2"></ul>
+          </div>
+
+          <div class="pt-4 border-t border-borderCol flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs text-slate-400">
+              Decimal Odds: <span class="font-bold text-white">1.91</span> • Implied Prob: <span class="font-bold text-amber-400">52.4%</span>
+            </div>
+            <button id="explorer-track-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/20">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              Track This Bet @ 1.91
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: PLAYSTYLE FITS -->
+    <section id="tab-playstyle" class="hidden space-y-6">
+      <div class="glass-card p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+            <i data-lucide="swords" class="w-5 h-5 text-emerald-400"></i>
+            Playstyle Matchup Fits — Best &amp; Worst Spots
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">
+            Matches each player's primary playstyle against their opponent's real-time DvP &amp; play-type defensive rank for the selected slate date.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold">Smash Fit: Opp #20–#30</span>
+          <span class="px-2.5 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-400 font-bold">Fade / Tough: Opp #1–#10</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-sm font-extrabold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="trending-up" class="w-4 h-4"></i>
+              Best Playstyle Fits (Target Overs)
+            </h3>
+            <span id="best-fits-count" class="text-xs text-slate-400 font-semibold">0 players</span>
+          </div>
+          <div id="best-fits-list" class="space-y-3"></div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-sm font-extrabold text-red-400 uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="shield-x" class="w-4 h-4"></i>
+              Worst Playstyle Fits (Avoid / Fade)
+            </h3>
+            <span id="worst-fits-count" class="text-xs text-slate-400 font-semibold">0 players</span>
+          </div>
+          <div id="worst-fits-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MATCHUP WEAKNESSES (DvP) -->
+    <section id="tab-matchups" class="hidden space-y-5">
+      <div class="glass-card p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+            <i data-lucide="shield-alert" class="w-5 h-5 text-emerald-400"></i>
+            Matchup Weaknesses (DvP — Selected Slate)
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">
+            Displays only the teams scheduled to play on the selected date. Rank #30 = easiest matchup, #1 = toughest defense.
+          </p>
+        </div>
+        <div class="relative w-full md:w-72">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="dvp-search" type="text" oninput="renderMatchupsTable()" placeholder="Search team, play-type, or edge..."
+            class="w-full pl-9 pr-3 py-2 rounded-lg bg-slate-900 border border-borderCol text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+        </div>
+      </div>
+
+      <div class="glass-card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#0f141c] border-b border-borderCol text-[11px] uppercase tracking-wider text-slate-400">
+                <th onclick="sortDvP('team')" class="px-4 py-3 cursor-pointer hover:text-white">Team ↕</th>
+                <th onclick="sortDvP('pg')" class="px-3 py-3 text-center cursor-pointer hover:text-white">PG ↕</th>
+                <th onclick="sortDvP('sg')" class="px-3 py-3 text-center cursor-pointer hover:text-white">SG ↕</th>
+                <th onclick="sortDvP('sf')" class="px-3 py-3 text-center cursor-pointer hover:text-white">SF ↕</th>
+                <th onclick="sortDvP('pf')" class="px-3 py-3 text-center cursor-pointer hover:text-white">PF ↕</th>
+                <th onclick="sortDvP('c')" class="px-3 py-3 text-center cursor-pointer hover:text-white">C ↕</th>
+                <th onclick="sortDvP('playTypeRank')" class="px-4 py-3 cursor-pointer hover:text-white">Primary Play-Type Weakness ↕</th>
+                <th class="px-4 py-3">Actionable Edge</th>
+              </tr>
+            </thead>
+            <tbody id="dvp-table-body" class="divide-y divide-borderCol text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BET TRACKER -->
+    <section id="tab-tracker" class="hidden space-y-6">
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+        <div class="glass-card p-4">
+          <span class="text-xs font-medium text-slate-400 uppercase">Total Bets</span>
+          <div id="bt-total" class="text-2xl font-extrabold text-white mt-1">0</div>
+        </div>
+        <div class="glass-card p-4">
+          <span class="text-xs font-medium text-slate-400 uppercase">Win Rate</span>
+          <div id="bt-winrate" class="text-2xl font-extrabold text-white mt-1">0.0%</div>
+        </div>
+        <div class="glass-card p-4">
+          <span class="text-xs font-medium text-slate-400 uppercase">Net Profit</span>
+          <div id="bt-profit" class="text-2xl font-extrabold text-emerald-400 mt-1">₱0.00</div>
+        </div>
+        <div class="glass-card p-4">
+          <span class="text-xs font-medium text-slate-400 uppercase">ROI %</span>
+          <div id="bt-roi" class="text-2xl font-extrabold text-emerald-400 mt-1">0.0%</div>
+        </div>
+        <div class="glass-card p-4 col-span-2 md:col-span-1">
+          <span class="text-xs font-medium text-slate-400 uppercase">Current Streak</span>
+          <div id="bt-streak" class="text-2xl font-extrabold text-amber-400 mt-1">-</div>
+        </div>
+      </div>
+
+      <div class="glass-card p-5">
+        <h3 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+          <i data-lucide="plus-square" class="w-4 h-4 text-emerald-400"></i>
+          Log New Prop Bet (Decimal Odds Only)
+        </h3>
+        <form id="add-bet-form" onsubmit="handleAddBet(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+          <div class="lg:col-span-1">
+            <label class="block text-xs font-medium text-slate-400 mb-1">Player</label>
+            <input id="bet-player" type="text" required placeholder="e.g. Michael Porter Jr." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-borderCol text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-medium text-slate-400 mb-1">Market &amp; Line</label>
+            <input id="bet-market" type="text" required placeholder="e.g. Over 2.5 3PT" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-borderCol text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Stake (₱ / $)</label>
+            <input id="bet-stake" type="number" step="1" min="1" value="100" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-borderCol text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Decimal Odds</label>
+            <input id="bet-odds" type="number" step="0.01" min="1.01" value="1.91" required class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-borderCol text-sm text-amber-400 font-bold focus:outline-none focus:border-emerald-500" />
+          </div>
+          <button type="submit" class="w-full py-2 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-1.5">
+            <i data-lucide="check" class="w-4 h-4"></i> Add Bet
+          </button>
+        </form>
+        <p class="text-[11px] text-slate-500 mt-2.5">
+          Formula: <span class="text-slate-300">Payout = Stake × Decimal Odds (default 1.91)</span> &nbsp;•&nbsp;
+          <span class="text-slate-300">Win Profit = Payout − Stake</span>. Saved automatically to localStorage.
+        </p>
+      </div>
+
+      <div class="glass-card overflow-hidden">
+        <div class="p-4 border-b border-borderCol flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Tracked Bets History</h3>
+          <button onclick="clearAllBets()" class="text-xs text-slate-400 hover:text-miss transition">Reset Tracker</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#0f141c] border-b border-borderCol text-[11px] uppercase tracking-wider text-slate-400">
+                <th class="px-4 py-3">Date</th>
+                <th class="px-4 py-3">Player &amp; Market</th>
+                <th class="px-3 py-3 text-right">Stake</th>
+                <th class="px-3 py-3 text-center">Odds (Dec)</th>
+                <th class="px-3 py-3 text-right">Payout</th>
+                <th class="px-3 py-3 text-right">Profit/Loss</th>
+                <th class="px-3 py-3 text-center">Status</th>
+                <th class="px-4 py-3 text-right">Quick Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bets-table-body" class="divide-y divide-borderCol text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-borderCol bg-[#0b0f14] py-4 px-4 mt-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold">AUTO-SYNC</span>
+        <span>Loads live daily data from <code>props_data.json</code> (GitHub Actions) when available.</span>
+      </div>
+      <span>CourtEdge Pro • Decimal Odds Only (1.91 Default)</span>
+    </div>
+  </footer>
+
+  <script>
+    const SLATE_GAMES = {
+      "2026-12-22": [
+        { key: "SAC @ ORL", label: "SAC @ ORL", time: "8:00 AM PHT", venue: "Kia Center" },
+        { key: "NYK @ CLE", label: "NYK @ CLE", time: "8:00 AM PHT", venue: "Rocket Arena", note: "Jalen Brunson OUT (Left Wrist Soreness)" },
+        { key: "PHI @ CHA", label: "PHI @ CHA", time: "8:00 AM PHT", venue: "Spectrum Center" },
+        { key: "CHI @ MIA", label: "CHI @ MIA", time: "8:30 AM PHT", venue: "Kaseya Center" },
+        { key: "POR @ BKN", label: "POR @ BKN", time: "8:30 AM PHT", venue: "Barclays Center" },
+        { key: "MIL @ SAS", label: "MIL @ SAS", time: "9:00 AM PHT", venue: "Frost Bank Center" },
+        { key: "MEM @ NOP", label: "MEM @ NOP", time: "9:00 AM PHT", venue: "Smoothie King Center" },
+        { key: "PHX @ MIN", label: "PHX @ MIN", time: "9:00 AM PHT", venue: "Target Center" },
+        { key: "IND @ LAL", label: "IND @ LAL", time: "11:00 AM PHT", venue: "Crypto.com Arena" },
+        { key: "DEN @ LAC", label: "DEN @ LAC", time: "11:30 AM PHT", venue: "Intuit Dome" }
+      ],
+      "2026-12-23": [
+        { key: "TOR @ WAS", label: "TOR @ WAS", time: "8:00 AM PHT", venue: "Capital One Arena" },
+        { key: "DET @ OKC", label: "DET @ OKC", time: "9:00 AM PHT", venue: "Paycom Center" },
+        { key: "DAL @ GSW", label: "DAL @ GSW", time: "11:30 AM PHT", venue: "Chase Center" }
+      ],
+      "2026-12-24": [
+        { key: "CHA @ ORL", label: "CHA @ ORL", time: "8:00 AM PHT", venue: "Kia Center" },
+        { key: "DET @ ATL", label: "DET @ ATL", time: "8:00 AM PHT", venue: "State Farm Arena" },
+        { key: "CLE @ WAS", label: "CLE @ WAS", time: "8:00 AM PHT", venue: "Capital One Arena" },
+        { key: "HOU @ PHI", label: "HOU @ PHI", time: "8:30 AM PHT", venue: "Wells Fargo Center" },
+        { key: "UTA @ NYK", label: "UTA @ NYK", time: "8:30 AM PHT", venue: "Madison Square Garden" },
+        { key: "SAS @ BKN", label: "SAS @ BKN", time: "8:30 AM PHT", venue: "Barclays Center" },
+        { key: "POR @ BOS", label: "POR @ BOS", time: "8:30 AM PHT", venue: "TD Garden" },
+        { key: "CHI @ MIA", label: "CHI @ MIA", time: "8:30 AM PHT", venue: "Kaseya Center" },
+        { key: "MIN @ MIL", label: "MIN @ MIL", time: "9:00 AM PHT", venue: "Fiserv Forum" },
+        { key: "TOR @ MEM", label: "TOR @ MEM", time: "9:00 AM PHT", venue: "FedExForum" },
+        { key: "OKC @ NOP", label: "OKC @ NOP", time: "9:00 AM PHT", venue: "Smoothie King Center" }
+      ]
+    };
+
+    const DEFAULT_PROPS_DATA = [
+      {
+        id: 1, date: "2026-12-22", game: "MEM @ NOP", player: "Michael Porter Jr.", initials: "MP", pos: "F", team: "NOP", opp: "MEM",
+        category: "Threes", market: "Over 2.5 3PT", line: 2.5, odds: 1.91, modelLikelihood: 60, rating: 7.9, grade: "B+",
+        hitRatePct: 70.0, hitRateFrac: "7/10", projMins: 31.8, spread: +3.5, blowoutRisk: "Low Blowout Risk", blowoutLevel: "low",
+        injury: "Active (Traded to NOP)", dvpRank: 21, dvpLabel: "#21 vs Wing 3PT",
+        filterTags: ["MEM @ NOP 9:00 AM PHT", "Real 2026-27 Splits (NOP: 5 GP)", "B2B Night"],
+        stats: [
+          { label: "PTS", val: "18.4", delta: "NOP", pos: true }, { label: "AST", val: "1.8", delta: "NOP", pos: true },
+          { label: "REB", val: "6.2", delta: "NOP", pos: true }, { label: "3PM", val: "2.6", delta: "NOP", pos: true, highlight: true },
+          { label: "MINS", val: "31.8", delta: "NOP", pos: true }, { label: "FGA", val: "14.0", delta: "NOP", pos: true },
+          { label: "3PA", val: "8.2", delta: "NOP", pos: true }
+        ],
+        trendLabel: "3PA VOLUME [REAL NOP AVG: 8.2]",
+        gameLog: [0,4,3,3,3,3,5,6,6,4], trendLine: [4,14,7,10,6,8,8,12,14,7],
+        dates: ["Dec 21","Dec 19","Dec 17","Dec 15","Dec 14","Dec 11","Dec 08","Dec 03","Dec 01","Nov 29"],
+        opps: ["SAS","SAC","NYK","LAL","SAC","NOP","CHI","OKC","OKC","CHA"],
+        analysis: "Verified 2026-27 stats (Google Sports): In 5 games with NOP, MPJ is averaging 18.4 PPG, 6.2 RPG, 2.6 3PM on 8.2 3PA (31.7% 3PT) in 31.8 MPG. Last game Dec 21 vs SAS: 12 PTS, 11 REB, 3 AST.",
+        bullets: ["NOP 3PT split: 2.6 3PM on 8.2 3PA (31.7%) vs BKN split: 3.36 3PM (40.2%).", "Tight MEM @ NOP spread keeps blowout risk low.", "Verify live book line in Prop Explorer before wagering."]
+      },
+      {
+        id: 2, date: "2026-12-22", game: "IND @ LAL", player: "Andrew Nembhard", initials: "AN", pos: "G", team: "IND", opp: "LAL",
+        category: "Points", market: "Over 13.5 Points", line: 13.5, odds: 1.91, modelLikelihood: 34, rating: 6.4, grade: "C",
+        hitRatePct: 40.0, hitRateFrac: "4/10", projMins: 32.5, spread: +9.5, blowoutRisk: "Moderate Risk", blowoutLevel: "low",
+        injury: "Active", dvpRank: 25, dvpLabel: "#25 vs Guard D",
+        filterTags: ["IND @ LAL 11:00 AM PHT", "Real 2026-27 Box Scores", "IND +9.5 Spread"],
+        stats: [
+          { label: "PTS", val: "13.1", delta: "SZN", pos: true, highlight: true }, { label: "AST", val: "7.4", delta: "SZN", pos: true },
+          { label: "REB", val: "2.5", delta: "SZN", pos: true }, { label: "MINS", val: "32.5", delta: "L10", pos: true },
+          { label: "L10 PTS", val: "10.3", delta: "L10", pos: false }, { label: "L10 AST", val: "8.1", delta: "L10", pos: true },
+          { label: "LAST", val: "21", delta: "vs LAC", pos: true }
+        ],
+        trendLabel: "ASSISTS [LAST 10 REAL GAMES]",
+        gameLog: [16,15,14,9,5,10,5,4,11,8,10,21].slice(-10), trendLine: [8,6,3,9,5,12,6,4,10,6,9,10].slice(-10),
+        dates: ["Nov 28","Nov 29","Dec 02","Dec 03","Dec 08","Dec 11","Dec 14","Dec 17","Dec 18","Dec 21"],
+        opps: ["PHI","CHI","CLE","ATL","MIA","WAS","DET","GSW","POR","LAC"],
+        analysis: "Verified real 2026-27 box scores (Google Sports / CBS): Andrew Nembhard averages 13.1 PPG and 7.4 APG. He just erupted for 21 PTS & 10 AST at LAC on Dec 21, but had 11 or fewer points in 7 of his prior 9 games.",
+        bullets: ["Real L10 scoring: 10.3 PPG (Over 13.5 hit in 4/10 recent outings).", "Better angle may be Assists: 7.4 APG season, 8.1 APG over L10.", "Always double-check against your sportsbook's live line."]
+      },
+      {
+        id: 3, date: "2026-12-22", game: "NYK @ CLE", player: "Mikal Bridges", initials: "MB", pos: "F", team: "NYK", opp: "CLE",
+        category: "Points", market: "Over 14.5 Points", line: 14.5, odds: 1.91, modelLikelihood: 60, rating: 8.5, grade: "A",
+        hitRatePct: 70.0, hitRateFrac: "7/10", projMins: 34.8, spread: +2.5, blowoutRisk: "Low Blowout Risk", blowoutLevel: "low",
+        injury: "Brunson, McBride, Clarkson, Shamet OUT", dvpRank: 20, dvpLabel: "#20 vs Wing PTS",
+        filterTags: ["NYK @ CLE 8:00 AM PHT", "W/O: Brunson (Wrist)", "CLE on B2B", "Real ESPN/BR Box Scores"],
+        stats: [
+          { label: "PTS", val: "11.1", delta: "SZN", pos: true, highlight: true }, { label: "AST", val: "2.8", delta: "SZN", pos: true },
+          { label: "REB", val: "3.7", delta: "SZN", pos: true }, { label: "3PM", val: "1.6", delta: "SZN", pos: true },
+          { label: "MINS", val: "29.6", delta: "SZN", pos: true }, { label: "FGA", val: "10.2", delta: "SZN", pos: true },
+          { label: "3P%", val: "33.3%", delta: "SZN", pos: true }
+        ],
+        trendLabel: "FIELD GOAL ATTEMPTS [LAST 10 REAL GAMES]",
+        gameLog: [16,6,22,16,11,20,16,30,5,18], trendLine: [11,7,14,22,9,14,11,20,13,15],
+        dates: ["Nov 27","Nov 29","Dec 01","Dec 02","Dec 06","Dec 10","Dec 12","Dec 14","Dec 16","Dec 18"],
+        opps: ["MIA","ATL","CHI","MIL","WAS","CHA","MIA","HOU","NOP","WAS"],
+        analysis: "Verified real 2026-27 box scores (ESPN / Basketball-Reference): Mikal Bridges is averaging 11.1 PPG on the season, had 5 PTS (2/13 FG) at NOP on Dec 16, and bounced back with 18 PTS (7/15 FG) at WAS on Dec 18.",
+        bullets: [
+          "Real L10 hit rate vs 14.5 line: 7/10 (70.0%) — averaged 16.0 PPG over his last 10.",
+          "NYK backcourt decimated (Brunson OUT) gives Bridges steady shot volume (13–20 FGA).",
+          "Last 2 games: 5 PTS @ NOP (Dec 16), 18 PTS @ WAS (Dec 18)."
+        ]
+      },
+      {
+        id: 4, date: "2026-12-22", game: "DEN @ LAC", player: "Jamal Murray", initials: "JM", pos: "G", team: "DEN", opp: "LAC",
+        category: "Assists", market: "Over 5.5 Assists", line: 5.5, odds: 1.91, modelLikelihood: 35, rating: 6.2, grade: "C",
+        hitRatePct: 40.0, hitRateFrac: "4/10", projMins: 35.1, spread: -9.5, blowoutRisk: "Moderate Blowout Risk", blowoutLevel: "low",
+        injury: "Active", dvpRank: 23, dvpLabel: "#23 vs PG AST",
+        filterTags: ["DEN @ LAC 11:30 AM PHT", "Real 2026-27 Box Scores", "Back-to-Back 10 AST"],
+        stats: [
+          { label: "L10 PTS", val: "25.8", delta: "L10", pos: true }, { label: "L10 AST", val: "5.0", delta: "L10", pos: false, highlight: true },
+          { label: "L10 REB", val: "3.7", delta: "L10", pos: true }, { label: "MINS", val: "35.1", delta: "L10", pos: true },
+          { label: "LAST", val: "10 AST", delta: "vs LAL", pos: true }, { label: "PREV", val: "10 AST", delta: "vs ATL", pos: true },
+          { label: "HIT", val: "4/10", delta: "O5.5", pos: false }
+        ],
+        trendLabel: "POINTS [LAST 10 REAL GAMES]",
+        gameLog: [3,1,4,3,6,7,4,2,10,10], trendLine: [20,36,18,39,15,17,31,20,33,29],
+        dates: ["Nov 25","Nov 28","Nov 30","Dec 03","Dec 07","Dec 11","Dec 13","Dec 16","Dec 18","Dec 20"],
+        opps: ["DAL","UTA","TOR","PHI","SAC","GSW","UTA","POR","ATL","LAL"],
+        analysis: "Verified real 2026-27 box scores (Google Sports): Jamal Murray is ONLY 4/10 hitting Over 5.5 Assists (averaging 5.0 APG over L10), even though he just posted back-to-back 10-assist games vs ATL and LAL.",
+        bullets: ["Real L10 assist log: 3, 1, 4, 3, 6, 7, 4, 2, 10, 10.", "Do NOT trust inflated hit rates — 40% is below the 52.4% break-even for 1.91 odds.", "Monitor live book line and playmaking role before betting."]
+      },
+      {
+        id: 5, date: "2026-12-22", game: "SAC @ ORL", player: "Domantas Sabonis", initials: "DS", pos: "C", team: "SAC", opp: "ORL",
+        category: "Rebounds", market: "Over 12.5 Rebounds", line: 12.5, odds: 1.91, modelLikelihood: 55, rating: 7.4, grade: "B",
+        hitRatePct: 60.0, hitRateFrac: "SZN 12.9", projMins: 34.0, spread: +11.5, blowoutRisk: "High Blowout Risk", blowoutLevel: "high",
+        injury: "ORL: Banchero & Wagner OUT", dvpRank: 18, dvpLabel: "#18 DRB Allowed",
+        filterTags: ["SAC @ ORL 8:00 AM PHT", "ORL -11.5", "Real 2026-27 CBS Averages"],
+        stats: [
+          { label: "PTS", val: "13.9", delta: "SZN", pos: true }, { label: "AST", val: "4.8", delta: "SZN", pos: true },
+          { label: "REB", val: "12.9", delta: "SZN", pos: true, highlight: true }, { label: "LAST", val: "15 REB", delta: "@ MIA", pos: true },
+          { label: "MINS", val: "36.0", delta: "LAST", pos: true }, { label: "SPREAD", val: "+11.5", delta: "HIGH", pos: false },
+          { label: "PTS L", val: "20", delta: "@ MIA", pos: true }
+        ],
+        trendLabel: "MINUTES [LAST GAME: 36 MIN]",
+        gameLog: [15], trendLine: [36],
+        dates: ["Dec 21"],
+        opps: ["MIA"],
+        analysis: "Verified real 2026-27 stats (CBS / Google Sports): Domantas Sabonis is averaging 13.9 PPG, 12.9 RPG, and 4.8 APG. He just put up 20 PTS, 15 REB, 3 AST in 36 min at Miami on Dec 21.",
+        bullets: ["Season rebound average (12.9 RPG) sits right on the 12.5 line — thin margin.", "Run GitHub Actions fetch_nba_props.py to pull full L10 game logs automatically.", "Caution: +11.5 spread introduces High Blowout Risk (>10 pts)."]
+      },
+      {
+        id: 6, date: "2026-12-22", game: "CHI @ MIA", player: "Bam Adebayo", initials: "BA", pos: "C", team: "MIA", opp: "CHI",
+        category: "Points", market: "Over 19.5 Points", line: 19.5, odds: 1.91, modelLikelihood: 43, rating: 6.7, grade: "C",
+        hitRatePct: 50.0, hitRateFrac: "5/10", projMins: 34.2, spread: -8.5, blowoutRisk: "Moderate Risk", blowoutLevel: "low",
+        injury: "MIA on B2B", dvpRank: 30, dvpLabel: "#30 vs Rim (10ft)",
+        filterTags: ["CHI @ MIA 8:30 AM PHT", "Real 2026-27 CBS Game Log", "CHI #30 Paint Defense"],
+        stats: [
+          { label: "PTS", val: "19.6", delta: "SZN", pos: true, highlight: true }, { label: "AST", val: "3.5", delta: "SZN", pos: true },
+          { label: "REB", val: "8.5", delta: "SZN", pos: true }, { label: "L10 PTS", val: "20.4", delta: "L10", pos: true },
+          { label: "MINS", val: "34.2", delta: "L10", pos: true }, { label: "FGA", val: "13.4", delta: "L10", pos: true },
+          { label: "HIT", val: "5/10", delta: "O19.5", pos: false }
+        ],
+        trendLabel: "FIELD GOAL ATTEMPTS [LAST 10 REAL GAMES]",
+        gameLog: [25,19,8,23,20,20,11,30,30,18], trendLine: [16,13,7,17,14,8,9,18,19,13],
+        dates: ["Nov 27","Nov 29","Dec 01","Dec 03","Dec 07","Dec 10","Dec 12","Dec 14","Dec 16","Dec 18"],
+        opps: ["NY","CLE","ATL","WAS","IND","CLE","NY","CHI","MEM","LAC"],
+        analysis: "Verified real 2026-27 box scores (CBS Sports): Bam Adebayo averages 19.6 PPG (20.4 over L10). Against the real 19.5 sportsbook line, he is 5/10 (50.0%) — notably dropping 30 PTS at CHI on Dec 14.",
+        bullets: ["Exact L10 scoring log: 25, 19, 8, 23, 20, 20, 11, 30, 30, 18.", "He scored 30 PTS (12/18 FG) in his last matchup vs Chicago on Dec 14.", "Line matches sportsbook 19.5 (no longer inflated)."]
+      },
+      {
+        id: 7, date: "2026-12-22", game: "POR @ BKN", player: "Ja Morant", initials: "JaM", pos: "G", team: "POR", opp: "BKN",
+        category: "Assists", market: "Over 7.5 Assists", line: 7.5, odds: 1.91, modelLikelihood: 35, rating: 5.8, grade: "C",
+        hitRatePct: 22.2, hitRateFrac: "2/9", projMins: 32.2, spread: -6.5, blowoutRisk: "Low Blowout Risk", blowoutLevel: "low",
+        injury: "Active", dvpRank: 24, dvpLabel: "#24 vs PG AST",
+        filterTags: ["POR @ BKN 8:30 AM PHT", "Real 2026-27 Box Scores", "Avoid Over 7.5"],
+        stats: [
+          { label: "L9 PTS", val: "20.1", delta: "L9", pos: true }, { label: "L9 AST", val: "5.4", delta: "L9", pos: false, highlight: true },
+          { label: "L9 REB", val: "3.6", delta: "L9", pos: true }, { label: "MINS", val: "32.2", delta: "L9", pos: true },
+          { label: "LAST", val: "7 AST", delta: "@ CHA", pos: false }, { label: "PREV", val: "13 AST", delta: "@ IND", pos: true },
+          { label: "HIT", val: "2/9", delta: "O7.5", pos: false }
+        ],
+        trendLabel: "POINTS [LAST 9 REAL GAMES]",
+        gameLog: [10,3,4,1,0,7,4,13,7], trendLine: [24,12,14,26,12,20,21,21,31],
+        dates: ["Nov 30","Dec 02","Dec 04","Dec 06","Dec 11","Dec 13","Dec 16","Dec 18","Dec 20"],
+        opps: ["NOP","MIN","UTA","MEM","DAL","ATL","DEN","IND","CHA"],
+        analysis: "Verified real 2026-27 box scores (Google Sports): Ja Morant is ONLY 2/9 (22.2%) hitting Over 7.5 Assists in his last 9 games (5.4 APG average). This is a clear AVOID / FADE on Over 7.5 Assists.",
+        bullets: ["Real L9 assist log: 10, 3, 4, 1, 0, 7, 4, 13, 7.", "He is scoring well (20.1 PPG) but playmaking is below 7.5 AST.", "Use the Custom Line box in Prop Explorer to check lower alt lines (e.g. 5.5)."]
+      }
+    ];
+
+    const PROPS_STORAGE_KEY = 'courtedge_pro_custom_props_v1';
+    const CUSTOM_LINES_KEY = 'courtedge_pro_custom_lines_v1';
+    let PROPS_DATA = [];
+    let selectedSlateDate = '2026-12-22';
+
+    function loadCustomLines() {
+      try { return JSON.parse(localStorage.getItem(CUSTOM_LINES_KEY) || '{}'); } catch (e) { return {}; }
+    }
+
+    function applyCustomLine(propId, newLineRaw) {
+      const newLine = parseFloat(newLineRaw);
+      if (isNaN(newLine) || newLine < 0) return;
+
+      const p = PROPS_DATA.find(item => item.id === propId);
+      if (!p) return;
+
+      p.line = newLine;
+      p.market = `Over ${newLine} ${p.category}`;
+
+      const total = p.gameLog.length;
+      const hits = p.gameLog.filter(val => val > newLine).length;
+      p.hitRateFrac = `${hits}/${total}`;
+      p.hitRatePct = total > 0 ? Number(((hits / total) * 100).toFixed(1)) : 0;
+
+      p.modelLikelihood = Math.round(Math.max(35, Math.min(92, p.hitRatePct * 0.85)));
+      const blowoutPenalty = Math.abs(p.spread) > 10 ? 0.7 : 0;
+      const minsBonus = p.projMins >= 32 ? 0.3 : 0;
+      p.rating = Number(Math.max(5.0, Math.min(9.8, 6.5 + (p.hitRatePct / 100) * 2.8 + minsBonus - blowoutPenalty)).toFixed(1));
+      p.grade = p.rating >= 9.0 ? 'A+' : p.rating >= 8.5 ? 'A' : p.rating >= 8.0 ? 'A-' : p.rating >= 7.5 ? 'B+' : p.rating >= 7.0 ? 'B' : 'C';
+
+      const saved = loadCustomLines();
+      saved[p.player] = newLine;
+      localStorage.setItem(CUSTOM_LINES_KEY, JSON.stringify(saved));
+
+      renderExplorer();
+      renderDailyPicks();
+      showToast(`Updated ${p.player} line to ${newLine} — Edge & Hit Rate recalculated!`);
+    }
+
+    function hydrateCustomLines() {
+      const saved = loadCustomLines();
+      PROPS_DATA.forEach(p => {
+        if (saved[p.player] !== undefined) {
+          const newLine = parseFloat(saved[p.player]);
+          if (!isNaN(newLine)) {
+            p.line = newLine;
+            p.market = `Over ${newLine} ${p.category}`;
+            const total = p.gameLog.length;
+            const hits = p.gameLog.filter(val => val > newLine).length;
+            p.hitRateFrac = `${hits}/${total}`;
+            p.hitRatePct = total > 0 ? Number(((hits / total) * 100).toFixed(1)) : 0;
+            p.modelLikelihood = Math.round(Math.max(35, Math.min(92, p.hitRatePct * 0.85)));
+            const blowoutPenalty = Math.abs(p.spread) > 10 ? 0.7 : 0;
+            const minsBonus = p.projMins >= 32 ? 0.3 : 0;
+            p.rating = Number(Math.max(5.0, Math.min(9.8, 6.5 + (p.hitRatePct / 100) * 2.8 + minsBonus - blowoutPenalty)).toFixed(1));
+            p.grade = p.rating >= 9.0 ? 'A+' : p.rating >= 8.5 ? 'A' : p.rating >= 8.0 ? 'A-' : p.rating >= 7.5 ? 'B+' : p.rating >= 7.0 ? 'B' : 'C';
+          }
+        }
+      });
+    }
+
+    async function loadPropsData() {
+      try {
+        const res = await fetch('./props_data.json?t=' + Date.now());
+        if (res.ok) {
+          const remoteData = await res.json();
+          if (Array.isArray(remoteData) && remoteData.length > 0) {
+            PROPS_DATA = remoteData;
+            hydrateCustomLines();
+            if (remoteData[0].date) selectedSlateDate = remoteData[0].date;
+            const label = document.getElementById('last-updated-label');
+            if (label) label.innerHTML = `<i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-400"></i> Auto-Synced via GitHub Actions`;
+            return;
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const raw = localStorage.getItem(PROPS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            PROPS_DATA = parsed;
+            hydrateCustomLines();
+            return;
+          }
+        }
+      } catch (e) {}
+
+      PROPS_DATA = JSON.parse(JSON.stringify(DEFAULT_PROPS_DATA));
+      hydrateCustomLines();
+    }
+
+    function selectSlateDate(dateStr) {
+      selectedSlateDate = dateStr;
+      document.querySelectorAll('.date-btn').forEach(btn => {
+        const active = btn.dataset.date === dateStr;
+        btn.className = active
+          ? 'date-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition whitespace-nowrap'
+          : 'date-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition whitespace-nowrap';
+      });
+      renderMatchupStrip();
+      populateGameFilter();
+      renderDailyPicks();
+      renderMatchupsTable();
+      renderPlaystyleFits();
+    }
+
+    function renderMatchupStrip() {
+      const strip = document.getElementById('matchup-strip');
+      if (!strip) return;
+      const games = SLATE_GAMES[selectedSlateDate] || [];
+      strip.innerHTML = games.map(g => `
+        <button onclick="filterByGameQuick('${g.key}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border ${g.note ? 'border-amber-500/50' : 'border-borderCol'} text-left transition">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-white">${g.label}</span>
+            <span class="text-[10px] font-medium text-emerald-400">${g.time}</span>
+          </div>
+          ${g.note
+            ? `<div class="text-[10px] text-amber-400 font-semibold mt-0.5 truncate max-w-[200px]">⚠ ${g.note}</div>`
+            : `<div class="text-[10px] text-slate-500 mt-0.5 truncate max-w-[180px]">${g.venue}</div>`}
+        </button>
+      `).join('');
+    }
+
+    function populateGameFilter() {
+      const sel = document.getElementById('game-filter-select');
+      if (!sel) return;
+      const games = SLATE_GAMES[selectedSlateDate] || [];
+      sel.innerHTML = `<option value="ALL">All Games (${games.length})</option>` +
+        games.map(g => `<option value="${g.key}">${g.label} — ${g.time}</option>`).join('');
+    }
+
+    function filterByGameQuick(gameKey) {
+      const sel = document.getElementById('game-filter-select');
+      if (sel) {
+        sel.value = sel.value === gameKey ? 'ALL' : gameKey;
+        switchTab('daily');
+        renderDailyPicks();
+      }
+    }
+
+    function openImportModal() {
+      document.getElementById('import-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeImportModal() {
+      document.getElementById('import-modal').classList.add('hidden');
+    }
+
+    function applyImportedJson() {
+      const raw = document.getElementById('import-json-input').value.trim();
+      if (!raw) { showToast('Please paste a valid JSON array.', 'error'); return; }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) { showToast('JSON must be a non-empty array.', 'error'); return; }
+        PROPS_DATA = parsed;
+        localStorage.setItem(PROPS_STORAGE_KEY, JSON.stringify(PROPS_DATA));
+        const now = new Date();
+        document.getElementById('last-updated-label').innerHTML = `<i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-400"></i> Custom Sync: ${now.toLocaleTimeString()}`;
+        closeImportModal();
+        renderDailyPicks();
+        showToast(`Imported ${parsed.length} custom props to Daily Slate!`);
+      } catch (err) {
+        showToast('Invalid JSON format. Check your syntax.', 'error');
+      }
+    }
+
+    function resetToBuiltInSlate() {
+      localStorage.removeItem(PROPS_STORAGE_KEY);
+      PROPS_DATA = JSON.parse(JSON.stringify(DEFAULT_PROPS_DATA));
+      selectedSlateDate = '2026-12-22';
+      selectSlateDate('2026-12-22');
+      document.getElementById('last-updated-label').innerHTML = `<i data-lucide="clock" class="w-3.5 h-3.5 text-slate-500"></i> Last Updated: Dec 21, 2026 • 9:12 PM PHT`;
+      closeImportModal();
+      showToast('Reset to built-in Dec 22–24, 2026 live slate.');
+    }
+
+    const DVP_DATA = [
+      { team: "ATL Hawks", pg: 25, sg: 26, sf: 19, pf: 21, c: 22, playType: "Transition / Guard 3s", playTypeRank: 26, edge: "Target Guards (Points)", edgeType: "target" },
+      { team: "BOS Celtics", pg: 5, sg: 2, sf: 3, pf: 7, c: 9, playType: "Spot-Up 3PT Defense", playTypeRank: 3, edge: "Avoid Wings (Tight D)", edgeType: "avoid" },
+      { team: "BKN Nets", pg: 24, sg: 23, sf: 22, pf: 25, c: 24, playType: "PnR Ball Handler / AST", playTypeRank: 24, edge: "Target Guards (Assists)", edgeType: "target" },
+      { team: "CHA Hornets", pg: 26, sg: 27, sf: 25, pf: 24, c: 27, playType: "Paint / Catch & Shoot 3s", playTypeRank: 27, edge: "Target Centers & Guards", edgeType: "target" },
+      { team: "CHI Bulls", pg: 22, sg: 19, sf: 24, pf: 27, c: 30, playType: "Points within 10ft", playTypeRank: 30, edge: "Target Centers (Paint/PnR)", edgeType: "target" },
+      { team: "CLE Cavaliers", pg: 8, sg: 9, sf: 10, pf: 4, c: 1, playType: "Paint / Interior", playTypeRank: 1, edge: "Avoid Centers (Elite Rim)", edgeType: "avoid" },
+      { team: "DAL Mavericks", pg: 14, sg: 16, sf: 12, pf: 11, c: 13, playType: "Mid-Range / Wing 3s", playTypeRank: 14, edge: "Neutral Matchup", edgeType: "target" },
+      { team: "DEN Nuggets", pg: 18, sg: 14, sf: 16, pf: 17, c: 15, playType: "Pick & Roll Defense", playTypeRank: 18, edge: "Target Guards (Floaters)", edgeType: "target" },
+      { team: "DET Pistons", pg: 19, sg: 21, sf: 20, pf: 22, c: 18, playType: "Corner 3s / Transitions", playTypeRank: 21, edge: "Target Wings (3PT)", edgeType: "target" },
+      { team: "GSW Warriors", pg: 11, sg: 12, sf: 14, pf: 13, c: 21, playType: "Interior Size / Rebounds", playTypeRank: 21, edge: "Target Centers (Rebounds)", edgeType: "target" },
+      { team: "HOU Rockets", pg: 7, sg: 6, sf: 8, pf: 9, c: 7, playType: "Perimeter Isolation", playTypeRank: 6, edge: "Avoid Wings (Physical D)", edgeType: "avoid" },
+      { team: "IND Pacers", pg: 29, sg: 28, sf: 26, pf: 23, c: 25, playType: "Fast-Break / Paint PTS", playTypeRank: 29, edge: "Target Guards & Wings", edgeType: "target" },
+      { team: "LAC Clippers", pg: 23, sg: 18, sf: 15, pf: 14, c: 11, playType: "Handoff / Pull-Up 3s", playTypeRank: 23, edge: "Target Guards (3PT)", edgeType: "target" },
+      { team: "LAL Lakers", pg: 27, sg: 25, sf: 23, pf: 18, c: 19, playType: "Catch & Shoot 3s / Guard AST", playTypeRank: 27, edge: "Target Guards (Assists)", edgeType: "target" },
+      { team: "MEM Grizzlies", pg: 12, sg: 10, sf: 11, pf: 8, c: 6, playType: "Kickout 3s / Wing C&S", playTypeRank: 12, edge: "Avoid Interior (Tough D)", edgeType: "avoid" },
+      { team: "MIA Heat", pg: 9, sg: 8, sf: 7, pf: 10, c: 12, playType: "Above-the-Break 3s", playTypeRank: 9, edge: "Avoid Paint (Zone D)", edgeType: "avoid" },
+      { team: "MIL Bucks", pg: 16, sg: 17, sf: 13, pf: 12, c: 10, playType: "Drop Coverage Pull-Ups", playTypeRank: 17, edge: "Target Guards (Pull-Up)", edgeType: "target" },
+      { team: "MIN Timberwolves", pg: 6, sg: 4, sf: 5, pf: 3, c: 2, playType: "Rim Protection", playTypeRank: 2, edge: "Avoid Centers (Elite Rim)", edgeType: "avoid" },
+      { team: "NOP Pelicans", pg: 20, sg: 24, sf: 21, pf: 26, c: 28, playType: "Def Rebounds / Paint", playTypeRank: 28, edge: "Target Centers (Rebounds)", edgeType: "target" },
+      { team: "NYK Knicks", pg: 10, sg: 11, sf: 9, pf: 15, c: 14, playType: "Weak-Side Corner 3s", playTypeRank: 11, edge: "Avoid Guards (Physical)", edgeType: "avoid" },
+      { team: "OKC Thunder", pg: 3, sg: 1, sf: 4, pf: 6, c: 5, playType: "PnR Ball Handler", playTypeRank: 1, edge: "Avoid Guards (Lockdown)", edgeType: "avoid" },
+      { team: "ORL Magic", pg: 4, sg: 5, sf: 2, pf: 5, c: 4, playType: "Length / Turnover Force", playTypeRank: 4, edge: "Avoid Wings (Elite D)", edgeType: "avoid" },
+      { team: "PHI 76ers", pg: 15, sg: 13, sf: 17, pf: 19, c: 16, playType: "Offensive Rebounds", playTypeRank: 19, edge: "Target Forwards (Rebs)", edgeType: "target" },
+      { team: "PHX Suns", pg: 17, sg: 20, sf: 18, pf: 16, c: 23, playType: "PnR Roll Man / Paint", playTypeRank: 23, edge: "Target Centers (Points)", edgeType: "target" },
+      { team: "POR Trail Blazers", pg: 21, sg: 22, sf: 28, pf: 29, c: 29, playType: "Paint & Transition", playTypeRank: 29, edge: "Target Bigs (PTS/REB)", edgeType: "target" },
+      { team: "SAC Kings", pg: 13, sg: 15, sf: 19, pf: 20, c: 17, playType: "Spot-Up 3PT Defense", playTypeRank: 20, edge: "Target Wings (3PT)", edgeType: "target" },
+      { team: "SAS Spurs", pg: 21, sg: 22, sf: 24, pf: 20, c: 8, playType: "Wing Catch & Shoot 3s", playTypeRank: 24, edge: "Target Wings (3PT)", edgeType: "target" },
+      { team: "TOR Raptors", pg: 19, sg: 16, sf: 22, pf: 21, c: 20, playType: "3PT Closeouts", playTypeRank: 22, edge: "Target Wings (3PT)", edgeType: "target" },
+      { team: "UTA Jazz", pg: 30, sg: 30, sf: 29, pf: 30, c: 27, playType: "All-Around / Guard AST", playTypeRank: 30, edge: "Target Everything (Weak D)", edgeType: "target" },
+      { team: "WAS Wizards", pg: 28, sg: 29, sf: 27, pf: 28, c: 26, playType: "Pull-Up / Spot-Up", playTypeRank: 29, edge: "Target Guards (Points)", edgeType: "target" }
+    ];
+
+    let activeCategory = 'All';
+    let selectedExplorerId = 1;
+    let dvpSortKey = 'playTypeRank';
+    let dvpSortAsc = false;
+    const STORAGE_KEY = 'courtedge_pro_bets_v1';
+    let trackedBets = [];
+
+    function loadBets() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          trackedBets = JSON.parse(raw);
+        } else {
+          trackedBets = [
+            { id: 'b1', date: 'Dec 20', player: 'Michael Porter Jr.', market: 'Over 2.5 3PT', stake: 200, odds: 1.91, status: 'Won' },
+            { id: 'b2', date: 'Dec 20', player: 'Jamal Murray', market: 'Over 5.5 Assists', stake: 150, odds: 1.91, status: 'Won' },
+            { id: 'b3', date: 'Dec 21', player: 'Daniel Gafford', market: 'Over 13.5 Points', stake: 100, odds: 1.91, status: 'Pending' }
+          ];
+          saveBets();
+        }
+      } catch (e) { trackedBets = []; }
+    }
+
+    function saveBets() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(trackedBets)); } catch (e) {} }
+    function impliedProbFromDecimal(dec) { return (100 / dec); }
+    function formatSigned(num, suffix = '%') { return `${num >= 0 ? '+' : ''}${num.toFixed(1)}${suffix}`; }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+        : 'bg-red-500/15 border-red-500/40 text-red-300';
+      el.className = `px-4 py-2.5 rounded-lg border text-xs font-semibold shadow-xl backdrop-blur-md flex items-center gap-2 ${colors}`;
+      el.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'alert-circle'}" class="w-4 h-4"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => { el.remove(); }, 2800);
+    }
+
+    function switchTab(tabName) {
+      ['daily', 'explorer', 'matchups', 'playstyle', 'tracker'].forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('tab-active', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+      });
+      if (tabName === 'explorer') renderExplorer();
+      if (tabName === 'matchups') renderMatchupsTable();
+      if (tabName === 'playstyle') renderPlaystyleFits();
+      if (tabName === 'tracker') renderBetTracker();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setCategoryFilter(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const active = btn.dataset.cat === cat;
+        btn.className = active
+          ? 'cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 transition whitespace-nowrap'
+          : 'cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/70 text-slate-300 hover:bg-slate-700 transition whitespace-nowrap';
+      });
+      renderDailyPicks();
+    }
+
+    function onFilterChange() {
+      const sliderVal = document.getElementById('min-rating-slider').value;
+      document.getElementById('min-rating-val').textContent = Number(sliderVal).toFixed(1);
+      renderDailyPicks();
+    }
+
+    function renderDailyPicks() {
+      const minRating = parseFloat(document.getElementById('min-rating-slider').value);
+      const hideBlowout = document.getElementById('blowout-toggle').checked;
+      const gameFilter = (document.getElementById('game-filter-select') || {}).value || 'ALL';
+
+      const filtered = PROPS_DATA.filter(p => {
+        if (p.date && p.date !== selectedSlateDate) return false;
+        if (gameFilter !== 'ALL' && p.game !== gameFilter) return false;
+        if (activeCategory !== 'All' && p.category !== activeCategory) return false;
+        if (p.rating < minRating) return false;
+        if (hideBlowout && Math.abs(p.spread) > 10) return false;
+        return true;
+      }).sort((a, b) => b.rating - a.rating);
+
+      if (filtered.length > 0) {
+        const edges = filtered.map(p => p.modelLikelihood - impliedProbFromDecimal(p.odds));
+        document.getElementById('kpi-top-edge').textContent = formatSigned(Math.max(...edges), '%');
+        document.getElementById('kpi-a-plays').textContent = filtered.filter(p => p.rating >= 8.5).length;
+        const avgMins = filtered.reduce((s, p) => s + p.projMins, 0) / filtered.length;
+        document.getElementById('kpi-avg-mins').textContent = avgMins.toFixed(1);
+      }
+
+      const container = document.getElementById('daily-picks-list');
+      if (filtered.length === 0) {
+        const slateLabel = selectedSlateDate === '2026-12-22' ? 'Dec 22, 2026' : selectedSlateDate === '2026-12-23' ? 'Dec 23, 2026' : 'Dec 24, 2026';
+        container.innerHTML = `<div class="glass-card p-10 text-center space-y-2">
+          <div class="text-slate-200 font-bold text-sm">No rated props loaded yet for ${slateLabel} (current filters).</div>
+          <p class="text-xs text-slate-400">Switch back to <strong>Dec 22, 2026 (PHT)</strong> or click <strong>Sync Daily Slate</strong> to import custom props JSON.</p>
+        </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(p => {
+        const implied = impliedProbFromDecimal(p.odds);
+        const edge = p.modelLikelihood - implied;
+        const dvpBadgeClass = p.dvpRank >= 21
+          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+          : p.dvpRank <= 10 ? 'bg-red-500/15 text-red-400 border-red-500/30' : 'bg-slate-800 text-slate-300 border-borderCol';
+        const blowoutClass = p.blowoutLevel === 'high'
+          ? 'bg-red-500/15 text-red-400 border-red-500/30' : 'bg-slate-800/80 text-slate-300 border-borderCol';
+        const gradeClass = p.grade.startsWith('A')
+          ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' : 'bg-amber-500/20 text-amber-400 border-amber-500/40';
+
+        return `
+          <div class="glass-card p-4 sm:p-5 hover:border-slate-600 transition flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-3.5">
+              <div class="w-12 h-12 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 border border-slate-600 flex items-center justify-center text-sm font-extrabold text-white shrink-0">${p.initials}</div>
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-base font-extrabold text-white">${p.player}</span>
+                  <span class="text-xs font-semibold text-slate-400">${p.pos} • ${p.team} vs ${p.opp}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${gradeClass}">${p.grade} • ${p.rating.toFixed(1)}/10</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="px-2.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-400 font-bold">${p.market}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-900 border border-borderCol text-slate-200 font-semibold">${p.odds.toFixed(2)} dec</span>
+                  <span class="px-2 py-0.5 rounded border ${dvpBadgeClass} font-semibold">${p.dvpLabel}</span>
+                  <span class="px-2 py-0.5 rounded border ${blowoutClass}">Spread ${p.spread} • ${p.blowoutRisk}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-900 border border-borderCol text-slate-300">${p.injury}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between lg:justify-end gap-4 pt-3 lg:pt-0 border-t lg:border-t-0 border-borderCol">
+              <div class="grid grid-cols-3 gap-4 text-center">
+                <div><div class="text-[10px] uppercase tracking-wider text-slate-400">Model</div><div class="text-sm font-extrabold text-emerald-400">${p.modelLikelihood}%</div></div>
+                <div><div class="text-[10px] uppercase tracking-wider text-slate-400">Edge</div><div class="text-sm font-extrabold text-emerald-400">${formatSigned(edge, '%')}</div></div>
+                <div><div class="text-[10px] uppercase tracking-wider text-slate-400">Mins</div><div class="text-sm font-extrabold text-white">${p.projMins}</div></div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="openInExplorer(${p.id})" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-borderCol text-xs font-semibold text-white transition flex items-center gap-1.5">
+                  <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-blue-400"></i>Analyze
+                </button>
+                <button onclick="quickTrackBet(${p.id})" class="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-emerald-500/10">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>Track Bet
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openInExplorer(id) { selectedExplorerId = id; switchTab('explorer'); }
+    function selectExplorerProp(id) { selectedExplorerId = id; renderExplorer(); }
+
+    function renderExplorer() {
+      const sel = document.getElementById('explorer-player-select');
+      sel.innerHTML = PROPS_DATA.map(p =>
+        `<option value="${p.id}" ${p.id === selectedExplorerId ? 'selected' : ''}>${p.player} — ${p.market} (${p.grade})</option>`
+      ).join('');
+
+      const p = PROPS_DATA.find(item => item.id === selectedExplorerId) || PROPS_DATA[0];
+      const implied = impliedProbFromDecimal(p.odds);
+
+      document.querySelectorAll('.explorer-stat-tab').forEach(btn => {
+        const match = btn.textContent.trim().toLowerCase() === p.category.toLowerCase();
+        btn.className = match
+          ? 'explorer-stat-tab px-3 py-1.5 rounded-md text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 whitespace-nowrap'
+          : 'explorer-stat-tab px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white whitespace-nowrap';
+      });
+
+      document.getElementById('explorer-header').innerHTML = `
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="w-14 h-14 rounded-full bg-gradient-to-br from-emerald-500/30 to-blue-600/30 border-2 border-emerald-500/50 flex items-center justify-center text-lg font-extrabold text-white">${p.initials}</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-xl font-extrabold text-white">${p.player}</h2>
+              <span class="text-sm font-semibold text-slate-400">${p.pos} • ${p.team} vs ${p.opp}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mt-1.5">
+              <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-slate-900 border border-amber-500/40 text-xs font-bold text-white">
+                <span class="text-slate-400 font-medium">Book Line:</span>
+                <input id="custom-line-input" type="number" step="0.5" min="0" value="${p.line}"
+                  class="w-14 bg-slate-950 border border-borderCol rounded px-1.5 py-0.5 text-amber-400 font-extrabold text-center focus:outline-none focus:border-emerald-500"
+                  onkeydown="if(event.key==='Enter') applyCustomLine(${p.id}, this.value)" />
+                <span class="text-slate-300">${p.category}</span>
+                <button onclick="applyCustomLine(${p.id}, document.getElementById('custom-line-input').value)"
+                  class="ml-1 px-2 py-0.5 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] transition">
+                  Update
+                </button>
+              </div>
+              <span class="px-2.5 py-1 rounded bg-slate-900 border border-borderCol text-xs font-semibold"><span class="text-emerald-400">O ${p.odds.toFixed(2)}</span><span class="text-slate-600 mx-1">|</span><span class="text-slate-400">U ${p.odds.toFixed(2)}</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="text-left xl:text-center border-y xl:border-y-0 xl:border-x border-borderCol py-3 xl:py-0 xl:px-8">
+          <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Hit Rate</div>
+          <div class="text-xl font-extrabold text-emerald-400">${p.hitRatePct.toFixed(1)}% <span class="text-slate-300 font-semibold text-base">(${p.hitRateFrac})</span></div>
+          <div class="text-xs text-slate-400">Odds imply <span class="text-amber-400 font-semibold">${implied.toFixed(1)}%</span> Over</div>
+        </div>
+        <div class="grid grid-cols-4 sm:grid-cols-7 gap-3">
+          ${p.stats.map(st => `<div class="text-center"><div class="text-[10px] font-semibold text-slate-400 uppercase ${st.highlight ? 'underline decoration-emerald-400 underline-offset-4 text-white' : ''}">${st.label}</div><div class="text-sm font-extrabold text-white mt-0.5">${st.val}</div><div class="text-[11px] font-semibold ${st.pos ? 'text-emerald-400' : 'text-red-400'}">${st.delta}</div></div>`).join('')}
+        </div>
+      `;
+
+      document.getElementById('explorer-filter-tags').innerHTML = `
+        <span class="text-xs text-slate-500 flex items-center gap-1 mr-1"><i data-lucide="filter" class="w-3.5 h-3.5"></i> Active Filters:</span>
+        ${p.filterTags.map(tag => `<span class="px-2.5 py-1 rounded-md bg-slate-800/80 border border-borderCol text-xs font-medium text-slate-200">${tag}</span>`).join('')}
+      `;
+
+      renderPropsMadnessChart(p);
+
+      document.getElementById('explorer-injury-panel').innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-slate-400">Injury Report</span>
+          <span class="px-2 py-0.5 rounded text-[11px] font-bold ${p.injury.includes('OUT') ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'}">${p.injury}</span>
+        </div>
+        <div class="text-xs text-slate-300 mt-1.5">Projected Minutes: <span class="font-bold text-white">${p.projMins} min</span></div>
+      `;
+
+      const spreadPct = Math.min(100, (Math.abs(p.spread) / 16) * 100);
+      const spreadBarColor = p.blowoutLevel === 'high' ? 'bg-red-500' : 'bg-emerald-500';
+      document.getElementById('explorer-spread-panel').innerHTML = `
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-400">Spread / Blowout Risk</span>
+          <span class="font-bold ${p.blowoutLevel === 'high' ? 'text-red-400' : 'text-emerald-400'}">${p.spread} (${p.blowoutRisk})</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-borderCol">
+          <div class="h-full ${spreadBarColor} rounded-full transition-all" style="width:${spreadPct}%"></div>
+        </div>
+      `;
+
+      document.getElementById('explorer-rating-badge').textContent = `${p.grade} • ${p.rating.toFixed(1)}/10`;
+      document.getElementById('explorer-analysis-text').textContent = p.analysis;
+      document.getElementById('explorer-analysis-bullets').innerHTML = p.bullets.map(b => `
+        <li class="flex items-start gap-2.5 text-sm text-slate-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-2 shrink-0"></span><span>${b}</span></li>
+      `).join('');
+      document.getElementById('explorer-track-btn').onclick = () => quickTrackBet(p.id);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderPropsMadnessChart(p) {
+      const container = document.getElementById('explorer-chart-container');
+      const n = p.gameLog.length;
+      const svgW = Math.max(760, n * 48 + 110);
+      const svgH = 310;
+      const padL = 52, padR = 46, padT = 26, padB = 58;
+      const plotW = svgW - padL - padR;
+      const plotH = svgH - padT - padB;
+      const maxBarVal = Math.max(...p.gameLog, p.line) * 1.18;
+      const maxTrendVal = Math.max(...p.trendLine) * 1.12;
+      const slotW = plotW / (n + 1);
+      const barW = Math.min(34, slotW * 0.72);
+      const yBar = val => padT + plotH - (val / maxBarVal) * plotH;
+      const yTrend = val => padT + plotH - (val / maxTrendVal) * plotH;
+
+      let gridSvg = '';
+      for (let i = 0; i <= 4; i++) {
+        const gVal = (maxBarVal / 4) * i;
+        const gy = yBar(gVal);
+        const tVal = (maxTrendVal / 4) * i;
+        gridSvg += `
+          <line x1="${padL}" y1="${gy}" x2="${svgW - padR}" y2="${gy}" stroke="#1e2736" stroke-width="1" />
+          <text x="${padL - 10}" y="${gy + 4}" text-anchor="end" fill="#64748b" font-size="11">${gVal.toFixed(0)}</text>
+          <text x="${svgW - padR + 10}" y="${gy + 4}" text-anchor="start" fill="#64748b" font-size="11">${tVal.toFixed(0)}</text>
+        `;
+      }
+
+      let barsSvg = '';
+      const trendPoints = [];
+      for (let i = 0; i < n; i++) {
+        const val = p.gameLog[i];
+        const cx = padL + slotW * i + slotW / 2;
+        const bx = cx - barW / 2;
+        const by = yBar(val);
+        const bh = Math.max(4, padT + plotH - by);
+        const isHit = val > p.line;
+        trendPoints.push({ x: cx, y: yTrend(p.trendLine[i]), val: p.trendLine[i] });
+        barsSvg += `
+          <g class="cursor-pointer group"
+             onmousemove="showChartTooltip(event, '${p.dates[i]}', '${p.opps[i]}', ${val}, ${p.line}, ${p.trendLine[i]}, ${isHit})"
+             onmouseleave="hideChartTooltip()">
+            <rect x="${bx}" y="${by}" width="${barW}" height="${bh}" rx="4" fill="${isHit ? '#10b981' : '#ef4444'}" opacity="0.92" />
+            <text x="${cx}" y="${padT + plotH - 8}" text-anchor="middle" fill="#0b0f14" font-weight="800" font-size="12">${val}</text>
+            <text x="${cx}" y="${padT + plotH + 18}" text-anchor="middle" fill="#94a3b8" font-weight="700" font-size="10">${p.opps[i]}</text>
+            <text x="${cx}" y="${padT + plotH + 34}" text-anchor="middle" fill="#64748b" font-size="9">${p.dates[i]}</text>
+          </g>
+        `;
+      }
+
+      const nextCx = padL + slotW * n + slotW / 2;
+      const lineY = yBar(p.line);
+      barsSvg += `
+        <g>
+          <rect x="${nextCx - barW / 2}" y="${lineY}" width="${barW}" height="${padT + plotH - lineY}" rx="4" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3" />
+          <text x="${nextCx}" y="${padT + plotH - 8}" text-anchor="middle" fill="#ffffff" font-weight="800" font-size="13">?</text>
+          <text x="${nextCx}" y="${padT + plotH + 18}" text-anchor="middle" fill="#f59e0b" font-weight="700" font-size="10">${p.opp}</text>
+          <text x="${nextCx}" y="${padT + plotH + 34}" text-anchor="middle" fill="#f59e0b" font-size="9">Next</text>
+        </g>
+      `;
+
+      let pathD = '';
+      if (trendPoints.length > 0) {
+        pathD = `M ${trendPoints[0].x} ${trendPoints[0].y}`;
+        for (let i = 1; i < trendPoints.length; i++) {
+          const prev = trendPoints[i - 1], curr = trendPoints[i];
+          const cpX = (prev.x + curr.x) / 2;
+          pathD += ` C ${cpX} ${prev.y}, ${cpX} ${curr.y}, ${curr.x} ${curr.y}`;
+        }
+      }
+      const dotsSvg = trendPoints.map(pt => `<circle cx="${pt.x}" cy="${pt.y}" r="3" fill="#3b82f6" stroke="#0b0f14" stroke-width="1" />`).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-auto min-w-[640px]">
+          ${gridSvg}${barsSvg}
+          <line x1="${padL}" y1="${lineY}" x2="${svgW - padR}" y2="${lineY}" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" />
+          <rect x="${padL - 44}" y="${lineY - 10}" width="38" height="20" rx="4" fill="#f59e0b" />
+          <text x="${padL - 25}" y="${lineY + 4}" text-anchor="middle" fill="#0b0f14" font-weight="800" font-size="11">${p.line}</text>
+          <path d="${pathD}" fill="none" stroke="#3b82f6" stroke-width="2.5" />${dotsSvg}
+        </svg>
+      `;
+
+      document.getElementById('explorer-chart-legend').innerHTML = `
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500"></span> Over Hit</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-red-500"></span> Under Miss</span>
+        <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 bg-amber-400"></span> Prop Line (${p.line})</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-500"></span> ${p.trendLabel}</span>
+      `;
+    }
+
+    function showChartTooltip(e, date, opp, val, line, trendVal, isHit) {
+      const tt = document.getElementById('chart-tooltip');
+      const parentRect = tt.parentElement.getBoundingClientRect();
+      tt.style.left = `${Math.min(parentRect.width - 170, Math.max(10, e.clientX - parentRect.left + 12))}px`;
+      tt.style.top = `${Math.max(10, e.clientY - parentRect.top - 64)}px`;
+      tt.style.opacity = '1';
+      tt.innerHTML = `<div class="font-bold text-white mb-0.5">${date} vs ${opp}</div><div class="${isHit ? 'text-emerald-400' : 'text-red-400'} font-semibold">Result: ${val} (Line ${line}) • ${isHit ? 'HIT' : 'MISS'}</div><div class="text-blue-400">Trend Metric: ${trendVal}</div>`;
+    }
+    function hideChartTooltip() { document.getElementById('chart-tooltip').style.opacity = '0'; }
+
+    function sortDvP(key) {
+      if (dvpSortKey === key) dvpSortAsc = !dvpSortAsc;
+      else { dvpSortKey = key; dvpSortAsc = key === 'team'; }
+      renderMatchupsTable();
+    }
+
+    function rankCell(rank) {
+      let cls = 'bg-slate-800 text-slate-300';
+      if (rank >= 21) cls = 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+      else if (rank <= 10) cls = 'bg-red-500/20 text-red-400 border border-red-500/30';
+      return `<span class="inline-block w-9 py-0.5 rounded text-xs font-bold ${cls}">#${rank}</span>`;
+    }
+
+    function renderMatchupsTable() {
+      const q = (document.getElementById('dvp-search').value || '').toLowerCase();
+      const gamesToday = SLATE_GAMES[selectedSlateDate] || [];
+      const activeTeams = new Set();
+      gamesToday.forEach(g => { g.key.split('@').forEach(abbr => activeTeams.add(abbr.trim().toUpperCase())); });
+
+      const rows = DVP_DATA
+        .filter(r => {
+          const abbr = r.team.split(' ')[0].toUpperCase();
+          if (activeTeams.size > 0 && !activeTeams.has(abbr)) return false;
+          return r.team.toLowerCase().includes(q) || r.playType.toLowerCase().includes(q) || r.edge.toLowerCase().includes(q);
+        })
+        .sort((a, b) => {
+          const av = a[dvpSortKey], bv = b[dvpSortKey];
+          return typeof av === 'string' ? (dvpSortAsc ? av.localeCompare(bv) : bv.localeCompare(av)) : (dvpSortAsc ? av - bv : bv - av);
+        });
+
+      const tbody = document.getElementById('dvp-table-body');
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">No tracked teams match this date/search.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="px-4 py-3 font-bold text-white whitespace-nowrap">${r.team}</td>
+          <td class="px-3 py-3 text-center">${rankCell(r.pg)}</td>
+          <td class="px-3 py-3 text-center">${rankCell(r.sg)}</td>
+          <td class="px-3 py-3 text-center">${rankCell(r.sf)}</td>
+          <td class="px-3 py-3 text-center">${rankCell(r.pf)}</td>
+          <td class="px-3 py-3 text-center">${rankCell(r.c)}</td>
+          <td class="px-4 py-3 text-slate-200 whitespace-nowrap">${r.playType} <span class="text-xs text-slate-400">(#${r.playTypeRank})</span></td>
+          <td class="px-4 py-3 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-xs font-bold border ${r.edgeType === 'target' ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-red-500/15 text-red-400 border-red-500/30'}">${r.edge}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    const PLAYSTYLE_PROFILES = {
+      "Bam Adebayo": { style: "Interior / Paint Roll Man", keyPos: "c", reason: "Thrives scoring within 10ft & out of PnR" },
+      "Michael Porter Jr.": { style: "Wing Catch & Shoot 3s", keyPos: "sf", reason: "High-volume perimeter spot-up shooter" },
+      "Andrew Nembhard": { style: "Catch & Shoot / Secondary Guard", keyPos: "sg", reason: "Benefits from weak guard closeouts" },
+      "Mikal Bridges": { style: "3-Level Wing Scorer", keyPos: "sf", reason: "Attacks off screens & pull-up mid-range" },
+      "Jamal Murray": { style: "PnR Ball Handler / Playmaker", keyPos: "pg", reason: "Creates assists & pull-ups off ball screens" },
+      "Domantas Sabonis": { style: "Post Hub / Glass Cleaner", keyPos: "c", reason: "Dominates interior rebounding & paint touches" },
+      "Ja Morant": { style: "Slasher / Paint Playmaker", keyPos: "pg", reason: "Lives in the lane forcing help-defense kickouts" }
+    };
+
+    function renderPlaystyleFits() {
+      const bestContainer = document.getElementById('best-fits-list');
+      const worstContainer = document.getElementById('worst-fits-list');
+      if (!bestContainer || !worstContainer) return;
+
+      const slateProps = PROPS_DATA.filter(p => !p.date || p.date === selectedSlateDate);
+
+      const evaluated = slateProps.map(p => {
+        const oppRow = DVP_DATA.find(r => r.team.split(' ')[0].toUpperCase() === p.opp.toUpperCase());
+        const profile = PLAYSTYLE_PROFILES[p.player] || {
+          style: p.category === 'Threes' ? 'Perimeter Shooter' : p.category === 'Assists' ? 'Playmaker' : p.category === 'Rebounds' ? 'Glass Cleaner' : 'Scorer',
+          keyPos: p.pos === 'G' ? 'pg' : p.pos === 'C' ? 'c' : 'sf',
+          reason: `Primary focus: ${p.category}`
+        };
+
+        const oppPosRank = oppRow ? (oppRow[profile.keyPos] || 15) : p.dvpRank;
+        const oppPlayType = oppRow ? oppRow.playType : p.dvpLabel;
+        const oppPlayRank = oppRow ? oppRow.playTypeRank : p.dvpRank;
+        const fitScore = Math.round((oppPosRank + oppPlayRank) / 2);
+
+        return { p, profile, oppRow, oppPosRank, oppPlayType, oppPlayRank, fitScore };
+      });
+
+      const bestFits = evaluated.filter(e => e.fitScore >= 16).sort((a, b) => b.fitScore - a.fitScore);
+      const worstFits = evaluated.filter(e => e.fitScore < 16).sort((a, b) => a.fitScore - b.fitScore);
+
+      document.getElementById('best-fits-count').textContent = `${bestFits.length} player${bestFits.length === 1 ? '' : 's'}`;
+      document.getElementById('worst-fits-count').textContent = `${worstFits.length} player${worstFits.length === 1 ? '' : 's'}`;
+
+      const renderCard = (item, isBest) => {
+        const { p, profile, oppPosRank, oppPlayType, oppPlayRank, fitScore } = item;
+        const badgeCls = isBest
+          ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
+          : 'bg-red-500/20 text-red-400 border-red-500/40';
+        const cardBorder = isBest ? 'border-emerald-500/25 hover:border-emerald-500/50' : 'border-red-500/25 hover:border-red-500/50';
+        const verdict = isBest
+          ? `SMASH FIT: ${p.opp} ranks #${oppPlayRank} defending ${oppPlayType} and #${oppPosRank} vs ${profile.keyPos.toUpperCase()}.`
+          : `TOUGH FIT: ${p.opp} ranks #${oppPlayRank} defending ${oppPlayType} and #${oppPosRank} vs ${profile.keyPos.toUpperCase()}.`;
+
+        return `
+          <div class="glass-card p-4 border ${cardBorder} transition space-y-2.5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-slate-800 border border-slate-600 flex items-center justify-center text-xs font-extrabold text-white shrink-0">${p.initials}</div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-extrabold text-white text-sm">${p.player}</span>
+                    <span class="text-[11px] font-semibold text-slate-400">${p.team} vs ${p.opp}</span>
+                  </div>
+                  <div class="text-[11px] text-amber-400 font-semibold">${profile.style}</div>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${badgeCls} shrink-0">
+                ${isBest ? 'Fit' : 'Fade'} ${fitScore}/30
+              </span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">${verdict} <span class="text-slate-400">(${profile.reason}.)</span></p>
+            <div class="flex items-center justify-between pt-2 border-t border-borderCol">
+              <span class="text-[11px] text-slate-400">Active Prop: <strong class="text-white">${p.market}</strong></span>
+              <button onclick="openInExplorer(${p.id})" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-white transition">
+                Analyze →
+              </button>
+            </div>
+          </div>
+        `;
+      };
+
+      bestContainer.innerHTML = bestFits.length
+        ? bestFits.map(item => renderCard(item, true)).join('')
+        : `<div class="glass-card p-6 text-center text-xs text-slate-400">No strong positive playstyle fits loaded for this date yet.</div>`;
+
+      worstContainer.innerHTML = worstFits.length
+        ? worstFits.map(item => renderCard(item, false)).join('')
+        : `<div class="glass-card p-6 text-center text-xs text-slate-400">No tough/fade playstyle mismatches loaded for this date yet.</div>`;
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function quickTrackBet(propId) {
+      const p = PROPS_DATA.find(x => x.id === propId);
+      if (!p) return;
+      trackedBets.unshift({ id: 'b_' + Date.now(), date: 'Dec 21', player: p.player, market: p.market, stake: 100, odds: 1.91, status: 'Pending' });
+      saveBets(); updateNavAndKpiTracker();
+      showToast(`Added ${p.player} — ${p.market} @ 1.91 to Bet Tracker!`);
+    }
+
+    function handleAddBet(e) {
+      e.preventDefault();
+      const player = document.getElementById('bet-player').value.trim();
+      const market = document.getElementById('bet-market').value.trim();
+      const stake = parseFloat(document.getElementById('bet-stake').value) || 100;
+      const odds = parseFloat(document.getElementById('bet-odds').value) || 1.91;
+      if (!player || !market) return;
+      trackedBets.unshift({ id: 'b_' + Date.now(), date: 'Dec 21', player, market, stake, odds, status: 'Pending' });
+      saveBets(); e.target.reset();
+      document.getElementById('bet-stake').value = 100; document.getElementById('bet-odds').value = 1.91;
+      renderBetTracker(); showToast(`Logged ${player} (${market}) @ ${odds.toFixed(2)}`);
+    }
+
+    function setBetStatus(id, status) { const bet = trackedBets.find(b => b.id === id); if (bet) { bet.status = status; saveBets(); renderBetTracker(); } }
+    function deleteBet(id) { trackedBets = trackedBets.filter(b => b.id !== id); saveBets(); renderBetTracker(); }
+    function clearAllBets() { trackedBets = []; saveBets(); renderBetTracker(); showToast('Bet tracker cleared.', 'error'); }
+
+    function updateNavAndKpiTracker() {
+      document.getElementById('nav-bet-count').textContent = trackedBets.length;
+      const settled = trackedBets.filter(b => b.status === 'Won' || b.status === 'Lost');
+      let totalRisked = 0, netProfit = 0;
+      settled.forEach(b => { totalRisked += b.stake; if (b.status === 'Won') netProfit += (b.stake * b.odds) - b.stake; else netProfit -= b.stake; });
+      const roi = totalRisked > 0 ? (netProfit / totalRisked) * 100 : 0;
+      const roiEl = document.getElementById('kpi-roi');
+      if (roiEl) { roiEl.textContent = formatSigned(roi, '%'); roiEl.className = `text-2xl sm:text-3xl font-extrabold ${netProfit >= 0 ? 'text-emerald-400' : 'text-red-400'}`; }
+      const subEl = document.getElementById('kpi-bankroll-sub');
+      if (subEl) subEl.textContent = `Net P/L: ${netProfit >= 0 ? '+' : ''}₱${netProfit.toFixed(2)}`;
+    }
+
+    function renderBetTracker() {
+      updateNavAndKpiTracker();
+      const total = trackedBets.length;
+      const won = trackedBets.filter(b => b.status === 'Won').length;
+      const lost = trackedBets.filter(b => b.status === 'Lost').length;
+      const decided = won + lost;
+      const winRate = decided > 0 ? (won / decided) * 100 : 0;
+      let totalRisked = 0, netProfit = 0;
+      trackedBets.forEach(b => {
+        if (b.status === 'Won') { totalRisked += b.stake; netProfit += (b.stake * b.odds) - b.stake; }
+        else if (b.status === 'Lost') { totalRisked += b.stake; netProfit -= b.stake; }
+      });
+      const roi = totalRisked > 0 ? (netProfit / totalRisked) * 100 : 0;
+
+      let streakText = '-';
+      const recentDecided = trackedBets.filter(b => b.status === 'Won' || b.status === 'Lost');
+      if (recentDecided.length > 0) {
+        const first = recentDecided[0].status;
+        let count = 0;
+        for (const b of recentDecided) { if (b.status === first) count++; else break; }
+        streakText = `${count}${first === 'Won' ? 'W' : 'L'}`;
+      }
+
+      document.getElementById('bt-total').textContent = total;
+      document.getElementById('bt-winrate').textContent = `${winRate.toFixed(1)}%`;
+      const profitEl = document.getElementById('bt-profit');
+      profitEl.textContent = `${netProfit >= 0 ? '+' : ''}₱${netProfit.toFixed(2)}`;
+      profitEl.className = `text-2xl font-extrabold mt-1 ${netProfit >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+      const btRoiEl = document.getElementById('bt-roi');
+      btRoiEl.textContent = formatSigned(roi, '%');
+      btRoiEl.className = `text-2xl font-extrabold mt-1 ${roi >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+      document.getElementById('bt-streak').textContent = streakText;
+
+      const tbody = document.getElementById('bets-table-body');
+      if (trackedBets.length === 0) { tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-10 text-center text-slate-400">No bets tracked yet.</td></tr>`; return; }
+
+      tbody.innerHTML = trackedBets.map(b => {
+        const payout = b.stake * b.odds;
+        let plText = '—', plClass = 'text-slate-400';
+        if (b.status === 'Won') { plText = `+₱${(payout - b.stake).toFixed(2)}`; plClass = 'text-emerald-400 font-bold'; }
+        else if (b.status === 'Lost') { plText = `-₱${b.stake.toFixed(2)}`; plClass = 'text-red-400 font-bold'; }
+        else if (b.status === 'Push') { plText = '₱0.00'; plClass = 'text-slate-300'; }
+        const badgeMap = {
+          Won: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
+          Lost: 'bg-red-500/20 text-red-400 border-red-500/30',
+          Push: 'bg-slate-700/60 text-slate-300 border-slate-600',
+          Pending: 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+        };
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="px-4 py-3 text-slate-400 text-xs whitespace-nowrap">${b.date}</td>
+            <td class="px-4 py-3 whitespace-nowrap"><div class="font-bold text-white">${b.player}</div><div class="text-xs text-slate-400">${b.market}</div></td>
+            <td class="px-3 py-3 text-right font-semibold text-white">₱${b.stake.toFixed(2)}</td>
+            <td class="px-3 py-3 text-center font-bold text-amber-400">${b.odds.toFixed(2)}</td>
+            <td class="px-3 py-3 text-right text-slate-300">₱${payout.toFixed(2)}</td>
+            <td class="px-3 py-3 text-right ${plClass}">${plText}</td>
+            <td class="px-3 py-3 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${badgeMap[b.status] || badgeMap.Pending}">${b.status}</span></td>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
+              <button onclick="setBetStatus('${b.id}','Won')" class="px-2 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500 text-emerald-400 hover:text-slate-950 text-[11px] font-bold transition">W</button>
+              <button onclick="setBetStatus('${b.id}','Lost')" class="px-2 py-1 rounded bg-red-500/20 hover:bg-red-500 text-red-400 hover:text-white text-[11px] font-bold transition">L</button>
+              <button onclick="setBetStatus('${b.id}','Push')" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] font-bold transition">P</button>
+              <button onclick="deleteBet('${b.id}')" class="px-2 py-1 rounded bg-slate-800 hover:bg-red-500/20 text-slate-400 hover:text-red-400 text-[11px] transition" title="Delete">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadPropsData();
+      loadBets();
+      renderMatchupStrip();
+      populateGameFilter();
+      renderDailyPicks();
+      updateNavAndKpiTracker();
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
