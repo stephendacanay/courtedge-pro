@@ -1,0 +1,884 @@
+[
+  {
+    "id": 1,
+    "date": "2026-12-21",
+    "game": "NOP (Check Slate)",
+    "player": "Michael Porter Jr.",
+    "initials": "MP",
+    "pos": "F",
+    "team": "NOP",
+    "opp": "TBD",
+    "category": "Threes",
+    "market": "Over 2.5 Threes",
+    "line": 2.5,
+    "odds": 1.91,
+    "modelLikelihood": 80,
+    "rating": 8.7,
+    "grade": "A",
+    "hitRatePct": 90.0,
+    "hitRateFrac": "9/10",
+    "projMins": 34.9,
+    "spread": 0.0,
+    "blowoutRisk": "Low Blowout Risk",
+    "blowoutLevel": "low",
+    "injury": "Active",
+    "dvpRank": 15,
+    "dvpLabel": "#15 vs F (Wing Catch & Shoot 3s)",
+    "filterTags": [
+      "Auto-Synced Dec 21 PHT",
+      "Spread: 0.0",
+      "No H2H games vs TBD yet this season"
+    ],
+    "stats": [
+      {
+        "label": "PTS",
+        "val": "21.6",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "AST",
+        "val": "2.2",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "REB",
+        "val": "7.1",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "3PM",
+        "val": "3.7",
+        "delta": "L10",
+        "pos": true,
+        "highlight": true
+      },
+      {
+        "label": "MINS",
+        "val": "34.9",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "3PA",
+        "val": "9.0",
+        "delta": "L10",
+        "pos": true
+      }
+    ],
+    "trendLabel": "FG3A [LAST 10 REAL GAMES]",
+    "gameLog": [
+      4,
+      6,
+      6,
+      5,
+      3,
+      3,
+      3,
+      3,
+      4,
+      0
+    ],
+    "trendLine": [
+      7.0,
+      14.0,
+      12.0,
+      8.0,
+      8.0,
+      6.0,
+      10.0,
+      7.0,
+      14.0,
+      4.0
+    ],
+    "dates": [
+      "11-28",
+      "12-01",
+      "12-03",
+      "12-08",
+      "12-11",
+      "12-14",
+      "12-15",
+      "12-17",
+      "12-19",
+      "12-21"
+    ],
+    "opps": [
+      "CHA",
+      "OKC",
+      "OKC",
+      "CHI",
+      "NO",
+      "SAC",
+      "LAL",
+      "NY",
+      "SAC",
+      "SA"
+    ],
+    "analysis": "Live NBA Stats & ESPN composite model (2026-12-21 23:15 PHT). Michael Porter Jr. (Wing Catch & Shoot 3s) faces TBD (#15 vs F). L10 hit rate: 9/10 (90.0%). No H2H games vs TBD yet this season.",
+    "bullets": [
+      "Real L10 hit rate (nba_api): 9/10 (90.0%).",
+      "Playstyle matchup: Wing Catch & Shoot 3s vs TBD (#15 DvP).",
+      "No H2H games vs TBD yet this season.",
+      "Injury status (ESPN): Active."
+    ]
+  },
+  {
+    "id": 2,
+    "date": "2026-12-21",
+    "game": "NYK (Check Slate)",
+    "player": "Mikal Bridges",
+    "initials": "MB",
+    "pos": "F",
+    "team": "NYK",
+    "opp": "TBD",
+    "category": "Points",
+    "market": "Over 14.5 Points",
+    "line": 14.5,
+    "odds": 1.91,
+    "modelLikelihood": 66,
+    "rating": 7.9,
+    "grade": "B+",
+    "hitRatePct": 70.0,
+    "hitRateFrac": "7/10",
+    "projMins": 34.5,
+    "spread": 0.0,
+    "blowoutRisk": "Low Blowout Risk",
+    "blowoutLevel": "low",
+    "injury": "Active",
+    "dvpRank": 15,
+    "dvpLabel": "#15 vs F (3-Level Wing Scorer)",
+    "filterTags": [
+      "Auto-Synced Dec 21 PHT",
+      "Spread: 0.0",
+      "No H2H games vs TBD yet this season"
+    ],
+    "stats": [
+      {
+        "label": "PTS",
+        "val": "16.0",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "AST",
+        "val": "4.0",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "REB",
+        "val": "3.7",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "3PM",
+        "val": "2.5",
+        "delta": "L10",
+        "pos": true,
+        "highlight": false
+      },
+      {
+        "label": "MINS",
+        "val": "34.5",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "3PA",
+        "val": "7.1",
+        "delta": "L10",
+        "pos": true
+      }
+    ],
+    "trendLabel": "FGA [LAST 10 REAL GAMES]",
+    "gameLog": [
+      16,
+      6,
+      22,
+      16,
+      11,
+      20,
+      16,
+      30,
+      5,
+      18
+    ],
+    "trendLine": [
+      11.0,
+      7.0,
+      14.0,
+      22.0,
+      9.0,
+      14.0,
+      11.0,
+      20.0,
+      13.0,
+      15.0
+    ],
+    "dates": [
+      "11-28",
+      "11-29",
+      "12-02",
+      "12-03",
+      "12-06",
+      "12-11",
+      "12-13",
+      "12-15",
+      "12-17",
+      "12-19"
+    ],
+    "opps": [
+      "MIA",
+      "ATL",
+      "CHI",
+      "MIL",
+      "WSH",
+      "CHA",
+      "MIA",
+      "HOU",
+      "NO",
+      "WSH"
+    ],
+    "analysis": "Live NBA Stats & ESPN composite model (2026-12-21 23:15 PHT). Mikal Bridges (3-Level Wing Scorer) faces TBD (#15 vs F). L10 hit rate: 7/10 (70.0%). No H2H games vs TBD yet this season.",
+    "bullets": [
+      "Real L10 hit rate (nba_api): 7/10 (70.0%).",
+      "Playstyle matchup: 3-Level Wing Scorer vs TBD (#15 DvP).",
+      "No H2H games vs TBD yet this season.",
+      "Injury status (ESPN): Active."
+    ]
+  },
+  {
+    "id": 3,
+    "date": "2026-12-21",
+    "game": "IND @ LAL",
+    "player": "Andrew Nembhard",
+    "initials": "AN",
+    "pos": "G",
+    "team": "IND",
+    "opp": "LAL",
+    "category": "Points",
+    "market": "Over 13.5 Points",
+    "line": 13.5,
+    "odds": 1.91,
+    "modelLikelihood": 36,
+    "rating": 6.4,
+    "grade": "C",
+    "hitRatePct": 20.0,
+    "hitRateFrac": "2/10",
+    "projMins": 31.8,
+    "spread": -9.5,
+    "blowoutRisk": "Low Blowout Risk",
+    "blowoutLevel": "low",
+    "injury": "Active",
+    "dvpRank": 26,
+    "dvpLabel": "#26 vs G (Catch & Shoot / Secondary Guard)",
+    "filterTags": [
+      "Auto-Synced Dec 21 PHT",
+      "Spread: -9.5",
+      "No H2H games vs LAL yet this season"
+    ],
+    "stats": [
+      {
+        "label": "PTS",
+        "val": "9.7",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "AST",
+        "val": "7.4",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "REB",
+        "val": "3.0",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "3PM",
+        "val": "1.4",
+        "delta": "L10",
+        "pos": true,
+        "highlight": false
+      },
+      {
+        "label": "MINS",
+        "val": "31.8",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "3PA",
+        "val": "4.7",
+        "delta": "L10",
+        "pos": true
+      }
+    ],
+    "trendLabel": "AST [LAST 10 REAL GAMES]",
+    "gameLog": [
+      14,
+      9,
+      5,
+      10,
+      5,
+      4,
+      11,
+      8,
+      10,
+      21
+    ],
+    "trendLine": [
+      3.0,
+      9.0,
+      5.0,
+      12.0,
+      6.0,
+      4.0,
+      10.0,
+      6.0,
+      9.0,
+      10.0
+    ],
+    "dates": [
+      "11-28",
+      "11-29",
+      "12-02",
+      "12-03",
+      "12-08",
+      "12-11",
+      "12-13",
+      "12-17",
+      "12-18",
+      "12-21"
+    ],
+    "opps": [
+      "PHI",
+      "CHI",
+      "CLE",
+      "ATL",
+      "MIA",
+      "WSH",
+      "DET",
+      "GS",
+      "POR",
+      "LAC"
+    ],
+    "analysis": "Live NBA Stats & ESPN composite model (2026-12-21 23:15 PHT). Andrew Nembhard (Catch & Shoot / Secondary Guard) faces LAL (#26 vs G). L10 hit rate: 2/10 (20.0%). No H2H games vs LAL yet this season.",
+    "bullets": [
+      "Real L10 hit rate (nba_api): 2/10 (20.0%).",
+      "Playstyle matchup: Catch & Shoot / Secondary Guard vs LAL (#26 DvP).",
+      "No H2H games vs LAL yet this season.",
+      "Injury status (ESPN): Active."
+    ]
+  },
+  {
+    "id": 4,
+    "date": "2026-12-21",
+    "game": "DEN @ LAC",
+    "player": "Jamal Murray",
+    "initials": "JM",
+    "pos": "G",
+    "team": "DEN",
+    "opp": "LAC",
+    "category": "Assists",
+    "market": "Over 5.5 Assists",
+    "line": 5.5,
+    "odds": 1.91,
+    "modelLikelihood": 41,
+    "rating": 6.6,
+    "grade": "C",
+    "hitRatePct": 40.0,
+    "hitRateFrac": "4/10",
+    "projMins": 35.2,
+    "spread": 9.5,
+    "blowoutRisk": "Low Blowout Risk",
+    "blowoutLevel": "low",
+    "injury": "Active",
+    "dvpRank": 21,
+    "dvpLabel": "#21 vs G (PnR Ball Handler / Playmaker)",
+    "filterTags": [
+      "Auto-Synced Dec 21 PHT",
+      "Spread: 9.5",
+      "H2H vs LAC: 0/1 (avg 1.0)"
+    ],
+    "stats": [
+      {
+        "label": "PTS",
+        "val": "25.8",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "AST",
+        "val": "5.0",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "REB",
+        "val": "3.7",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "3PM",
+        "val": "2.8",
+        "delta": "L10",
+        "pos": true,
+        "highlight": false
+      },
+      {
+        "label": "MINS",
+        "val": "35.2",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "3PA",
+        "val": "7.3",
+        "delta": "L10",
+        "pos": true
+      }
+    ],
+    "trendLabel": "PTS [LAST 10 REAL GAMES]",
+    "gameLog": [
+      3,
+      1,
+      4,
+      3,
+      6,
+      7,
+      4,
+      2,
+      10,
+      10
+    ],
+    "trendLine": [
+      20.0,
+      36.0,
+      18.0,
+      39.0,
+      15.0,
+      17.0,
+      31.0,
+      20.0,
+      33.0,
+      29.0
+    ],
+    "dates": [
+      "11-25",
+      "11-28",
+      "11-29",
+      "12-03",
+      "12-07",
+      "12-11",
+      "12-13",
+      "12-16",
+      "12-18",
+      "12-20"
+    ],
+    "opps": [
+      "DAL",
+      "UTAH",
+      "TOR",
+      "PHI",
+      "SAC",
+      "GS",
+      "UTAH",
+      "POR",
+      "ATL",
+      "LAL"
+    ],
+    "analysis": "Live NBA Stats & ESPN composite model (2026-12-21 23:15 PHT). Jamal Murray (PnR Ball Handler / Playmaker) faces LAC (#21 vs G). L10 hit rate: 4/10 (40.0%). H2H vs LAC: 0/1 (avg 1.0).",
+    "bullets": [
+      "Real L10 hit rate (nba_api): 4/10 (40.0%).",
+      "Playstyle matchup: PnR Ball Handler / Playmaker vs LAC (#21 DvP).",
+      "H2H vs LAC: 0/1 (avg 1.0).",
+      "Injury status (ESPN): Active."
+    ]
+  },
+  {
+    "id": 5,
+    "date": "2026-12-21",
+    "game": "SAC @ ORL",
+    "player": "Domantas Sabonis",
+    "initials": "DS",
+    "pos": "C",
+    "team": "SAC",
+    "opp": "ORL",
+    "category": "Rebounds",
+    "market": "Over 12.5 Rebounds",
+    "line": 12.5,
+    "odds": 1.91,
+    "modelLikelihood": 25,
+    "rating": 5.8,
+    "grade": "C",
+    "hitRatePct": 50.0,
+    "hitRateFrac": "5/10",
+    "projMins": 28.9,
+    "spread": -12.5,
+    "blowoutRisk": "High Blowout Risk",
+    "blowoutLevel": "high",
+    "injury": "Active",
+    "dvpRank": 4,
+    "dvpLabel": "#4 vs C (Post Hub / Glass Cleaner)",
+    "filterTags": [
+      "Auto-Synced Dec 21 PHT",
+      "Spread: -12.5",
+      "H2H vs ORL: 0/1 (avg 2.0)"
+    ],
+    "stats": [
+      {
+        "label": "PTS",
+        "val": "14.1",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "AST",
+        "val": "3.1",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "REB",
+        "val": "12.4",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "3PM",
+        "val": "0.1",
+        "delta": "L10",
+        "pos": true,
+        "highlight": false
+      },
+      {
+        "label": "MINS",
+        "val": "28.9",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "3PA",
+        "val": "0.2",
+        "delta": "L10",
+        "pos": true
+      }
+    ],
+    "trendLabel": "MIN [LAST 10 REAL GAMES]",
+    "gameLog": [
+      10,
+      19,
+      7,
+      11,
+      13,
+      13,
+      7,
+      10,
+      19,
+      15
+    ],
+    "trendLine": [
+      37.0,
+      31.0,
+      16.0,
+      33.0,
+      30.0,
+      29.0,
+      19.0,
+      21.0,
+      37.0,
+      36.0
+    ],
+    "dates": [
+      "11-26",
+      "11-30",
+      "12-01",
+      "12-03",
+      "12-07",
+      "12-11",
+      "12-14",
+      "12-17",
+      "12-19",
+      "12-20"
+    ],
+    "opps": [
+      "GS",
+      "MIN",
+      "NO",
+      "PHX",
+      "DEN",
+      "MIN",
+      "NO",
+      "OKC",
+      "NO",
+      "MIA"
+    ],
+    "analysis": "Live NBA Stats & ESPN composite model (2026-12-21 23:15 PHT). Domantas Sabonis (Post Hub / Glass Cleaner) faces ORL (#4 vs C). L10 hit rate: 5/10 (50.0%). H2H vs ORL: 0/1 (avg 2.0).",
+    "bullets": [
+      "Real L10 hit rate (nba_api): 5/10 (50.0%).",
+      "Playstyle matchup: Post Hub / Glass Cleaner vs ORL (#4 DvP).",
+      "H2H vs ORL: 0/1 (avg 2.0).",
+      "Injury status (ESPN): Active."
+    ]
+  },
+  {
+    "id": 6,
+    "date": "2026-12-21",
+    "game": "CHI @ MIA",
+    "player": "Bam Adebayo",
+    "initials": "BA",
+    "pos": "C",
+    "team": "MIA",
+    "opp": "CHI",
+    "category": "Points",
+    "market": "Over 19.5 Points",
+    "line": 19.5,
+    "odds": 1.91,
+    "modelLikelihood": 77,
+    "rating": 8.5,
+    "grade": "A",
+    "hitRatePct": 60.0,
+    "hitRateFrac": "6/10",
+    "projMins": 34.0,
+    "spread": -7.5,
+    "blowoutRisk": "Low Blowout Risk",
+    "blowoutLevel": "low",
+    "injury": "Active",
+    "dvpRank": 30,
+    "dvpLabel": "#30 vs C (Interior / Paint Roll Man)",
+    "filterTags": [
+      "Auto-Synced Dec 21 PHT",
+      "Spread: -7.5",
+      "H2H vs CHI: 1/1 (avg 30.0)"
+    ],
+    "stats": [
+      {
+        "label": "PTS",
+        "val": "20.9",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "AST",
+        "val": "3.4",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "REB",
+        "val": "9.5",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "3PM",
+        "val": "1.6",
+        "delta": "L10",
+        "pos": true,
+        "highlight": false
+      },
+      {
+        "label": "MINS",
+        "val": "34.0",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "3PA",
+        "val": "4.0",
+        "delta": "L10",
+        "pos": true
+      }
+    ],
+    "trendLabel": "FGA [LAST 10 REAL GAMES]",
+    "gameLog": [
+      19,
+      8,
+      23,
+      20,
+      20,
+      11,
+      30,
+      30,
+      18,
+      30
+    ],
+    "trendLine": [
+      13.0,
+      7.0,
+      17.0,
+      14.0,
+      8.0,
+      9.0,
+      18.0,
+      19.0,
+      13.0,
+      18.0
+    ],
+    "dates": [
+      "11-29",
+      "12-02",
+      "12-04",
+      "12-08",
+      "12-11",
+      "12-13",
+      "12-15",
+      "12-17",
+      "12-19",
+      "12-20"
+    ],
+    "opps": [
+      "CLE",
+      "ATL",
+      "WSH",
+      "IND",
+      "CLE",
+      "NY",
+      "CHI",
+      "MEM",
+      "LAC",
+      "SAC"
+    ],
+    "analysis": "Live NBA Stats & ESPN composite model (2026-12-21 23:15 PHT). Bam Adebayo (Interior / Paint Roll Man) faces CHI (#30 vs C). L10 hit rate: 6/10 (60.0%). H2H vs CHI: 1/1 (avg 30.0).",
+    "bullets": [
+      "Real L10 hit rate (nba_api): 6/10 (60.0%).",
+      "Playstyle matchup: Interior / Paint Roll Man vs CHI (#30 DvP).",
+      "H2H vs CHI: 1/1 (avg 30.0).",
+      "Injury status (ESPN): Active."
+    ]
+  },
+  {
+    "id": 7,
+    "date": "2026-12-21",
+    "game": "POR @ BKN",
+    "player": "Ja Morant",
+    "initials": "JM",
+    "pos": "G",
+    "team": "POR",
+    "opp": "BKN",
+    "category": "Assists",
+    "market": "Over 7.5 Assists",
+    "line": 7.5,
+    "odds": 1.91,
+    "modelLikelihood": 35,
+    "rating": 6.3,
+    "grade": "C",
+    "hitRatePct": 20.0,
+    "hitRateFrac": "2/10",
+    "projMins": 31.9,
+    "spread": 7.5,
+    "blowoutRisk": "Low Blowout Risk",
+    "blowoutLevel": "low",
+    "injury": "Active",
+    "dvpRank": 24,
+    "dvpLabel": "#24 vs G (Slasher / Paint Playmaker)",
+    "filterTags": [
+      "Auto-Synced Dec 21 PHT",
+      "Spread: 7.5",
+      "No H2H games vs BKN yet this season"
+    ],
+    "stats": [
+      {
+        "label": "PTS",
+        "val": "19.5",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "AST",
+        "val": "5.2",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "REB",
+        "val": "3.2",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "3PM",
+        "val": "1.9",
+        "delta": "L10",
+        "pos": true,
+        "highlight": false
+      },
+      {
+        "label": "MINS",
+        "val": "31.9",
+        "delta": "L10",
+        "pos": true
+      },
+      {
+        "label": "3PA",
+        "val": "5.5",
+        "delta": "L10",
+        "pos": true
+      }
+    ],
+    "trendLabel": "PTS [LAST 10 REAL GAMES]",
+    "gameLog": [
+      3,
+      10,
+      3,
+      4,
+      1,
+      0,
+      7,
+      4,
+      13,
+      7
+    ],
+    "trendLine": [
+      14.0,
+      24.0,
+      12.0,
+      14.0,
+      26.0,
+      12.0,
+      20.0,
+      21.0,
+      21.0,
+      31.0
+    ],
+    "dates": [
+      "10-30",
+      "11-29",
+      "12-02",
+      "12-04",
+      "12-06",
+      "12-11",
+      "12-13",
+      "12-16",
+      "12-18",
+      "12-19"
+    ],
+    "opps": [
+      "MEM",
+      "NO",
+      "MIN",
+      "UTAH",
+      "MEM",
+      "DAL",
+      "ATL",
+      "DEN",
+      "IND",
+      "CHA"
+    ],
+    "analysis": "Live NBA Stats & ESPN composite model (2026-12-21 23:15 PHT). Ja Morant (Slasher / Paint Playmaker) faces BKN (#24 vs G). L10 hit rate: 2/10 (20.0%). No H2H games vs BKN yet this season.",
+    "bullets": [
+      "Real L10 hit rate (nba_api): 2/10 (20.0%).",
+      "Playstyle matchup: Slasher / Paint Playmaker vs BKN (#24 DvP).",
+      "No H2H games vs BKN yet this season.",
+      "Injury status (ESPN): Active."
+    ]
+  }
+]
